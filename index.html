@@ -699,6 +699,11 @@ body.in-game .catbar{display:none}
 .player-shell.fs-idle .fs-controls{opacity:.45!important;pointer-events:auto!important}
 .player-shell.fs-idle .fs-reveal{display:block;position:absolute;z-index:998;pointer-events:auto;right:0;bottom:0;width:110px;height:110px;background:transparent}
 .embed-frame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2;background:#000;display:block}
+/* GameMonetize frames only: scale 1.02 centred so ~1% of each edge is
+   cropped by the stage's overflow:hidden — hides the broken-image icon
+   some GM games show at the frame edge (seen on Dad n' Me) with no
+   visible UI loss. Other providers keep the exact-fit frame. */
+.embed-frame.gm-crop{transform:scale(1.02)}
 /* Cropped page embed: fixed-size frame scaled/translated by JS so only the
    game stage of the provider page is visible inside the player */
 .embed-frame.crop-frame{inset:auto;left:0;top:0;transform-origin:0 0}
@@ -1198,7 +1203,7 @@ body.in-game .catbar{display:none}
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script src="data:application/javascript;base64,"></script>
-<script src="games.js?v=20270101231032"></script>
+<script src="games.js?v=20270101231439"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -2640,7 +2645,8 @@ function revealKLoading(){
    (stage aspect already matches w/h, so it fills edge to edge; in fullscreen
    it letterboxes on the stage's black background instead of white).
    GameMonetize/itch embeds ARE responsive, so they keep the plain
-   100%x100% frame — scaling those would only blur them. */
+   100%x100% frame (GameMonetize gets only the 1.02 edge-crop class,
+   see .gm-crop, to hide broken-image icons at the frame edge). */
 function embedBox(g){
   if(!g)return null;
   if(g.crop)return g.crop;
@@ -2724,7 +2730,7 @@ function loadEmbed(g){
   }
   const box=embedBox(g);
   const frame=document.createElement('iframe');
-  frame.className='embed-frame'+(box?' crop-frame':'');
+  frame.className='embed-frame'+(box?' crop-frame':(sourceOf(g)==='gamemonetize'?' gm-crop':''));
   frame.title=g.title+' game';
   /* Every feature needs the `*` allowlist, not just its name: a bare
      `gamepad` only delegates to this page's own origin, so a nested

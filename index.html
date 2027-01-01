@@ -150,6 +150,14 @@ h1,h2,h3,.wordmark{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height
 .clear-search{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;
   background:var(--surface);border:2px solid var(--line);font-weight:900;font-size:13.5px;min-height:38px}
 .clear-search:hover{border-color:var(--red);color:var(--red)}
+/* Show more pill beside each category name (not Most Played) */
+.show-more-btn{display:inline-flex;align-items:center;gap:3px;padding:7px 8px 7px 15px;
+  border-radius:999px;min-height:38px;font-weight:900;font-size:13.5px;color:#fff;
+  background:linear-gradient(92deg,var(--brand),#8b3ff2 60%,var(--brand2));
+  box-shadow:0 4px 14px rgba(108,61,245,.35);transition:transform .12s ease,filter .15s ease}
+.show-more-btn svg{width:16px;height:16px;flex:none}
+.show-more-btn:hover{filter:brightness(1.1)}
+.show-more-btn:active{transform:scale(.95)}
 
 /* Continue row */
 .mini-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px}
@@ -921,10 +929,11 @@ body.in-game .catbar{display:none}
     <div class="mini-grid" id="continueGrid"></div>
   </section>
 
-  <!-- Top Trend rail (arrows + Show more at the end) -->
+  <!-- Top Trend rail (Show more beside the name + arrows) -->
   <section id="trendingSection">
     <div class="section-head">
       <h2>Top Trend</h2>
+      <button class="show-more-btn" data-show-more="trending" aria-label="Show more: see all Top Trend games">Show more<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4.5L17 12l-7.5 7.5"/></svg></button>
       <span class="sub">All-ages favourites everyone loves</span>
     </div>
     <div class="rail-wrap">
@@ -941,7 +950,7 @@ body.in-game .catbar{display:none}
   <!-- New Games rail: directly under Top Trend (newest additions first) -->
   <div id="newSection"></div>
 
-  <!-- Most Played: normal grid, 30 games, no arrows (full list on category / trending pages) -->
+  <!-- Most Played: normal grid, top 150 games, no arrows, no Show more (left as it is) -->
   <section id="catalogue">
     <div class="section-head">
       <h1 id="gridTitle">Most Played</h1>
@@ -958,7 +967,7 @@ body.in-game .catbar{display:none}
     </div>
   </section>
 
-  <!-- Category rails (arrows + Show more at the end of each) -->
+  <!-- Category rails (Show more beside each name + arrows) -->
   <div id="categorySections"></div>
 
   <!-- About -->
@@ -1198,7 +1207,7 @@ body.in-game .catbar{display:none}
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script src="data:application/javascript;base64,"></script>
-<script src="games.js?v=20270101233637"></script>
+<script src="games.js?v=20270101234404"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -1501,7 +1510,8 @@ const byTrend=(a,b)=>(trendRank(a)-trendRank(b))||((b.popular||0)-(a.popular||0)
 const addedSeq=g=>(g.added!=null?g.added:(g.id==='lastelevator'?74.5:(g.trend||0)));
 const byNewest=(a,b)=>addedSeq(b)-addedSeq(a);
 const trendingGames=()=>[...GAMES].sort(byTrend);
-const MOST_PLAYED_COUNT=30;
+/* Most Played = the 150 best/top games in trend order (Last Elevator #1) */
+const MOST_PLAYED_COUNT=150;
 const mostPlayedGames=()=>trendingGames().slice(0,MOST_PLAYED_COUNT);
 function catGames(name){
   if(name==='Most Played')return mostPlayedGames();
@@ -1610,6 +1620,15 @@ function syncSearchInputs(val){
   $('#mobileSearchClear').hidden=!val;
 }
 const ARROW_R='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>';
+/* Show more pill that sits right beside a category name in its header
+   (every section except Most Played) and opens the full list. */
+function showMoreBtn(kind,label){
+  return '<button class="show-more-btn" data-show-more="'+esc(kind)+'" '
+    +'aria-label="Show more: see all '+esc(label)+(/games$/i.test(label)?'':' games')+'">'
+    +'Show more<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" '
+    +'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    +'<path d="M9.5 4.5L17 12l-7.5 7.5"/></svg></button>';
+}
 function showMoreTile(kind,label,count){
   return '<button class="show-more-tile" data-show-more="'+esc(kind)+'" '
     +'aria-label="Show more: see all '+count+' '+esc(label)+(/games$/i.test(label)?'':' games')+'">'
@@ -1650,6 +1669,7 @@ function catSectionHTML(name){
   const sub=name==='New'?all.length+' games · newest first':all.length+' games';
   return '<section class="cat-section" aria-label="'+esc(label)+'">'
     +'<div class="section-head"><h2>'+esc(label)+'</h2>'
+    +showMoreBtn(name,label)
     +'<span class="sub">'+sub+'</span></div>'
     +'<div class="rail-wrap">'
     +'<button class="rail-arrow prev" data-rail-dir="-1" data-rail="'+railId+'" aria-label="Scroll '+esc(label)+' left" disabled>'

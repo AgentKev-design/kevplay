@@ -698,11 +698,20 @@ body.in-game .catbar{display:none}
 .player-shell.fs-idle .fs-controls{opacity:.45!important;pointer-events:auto!important}
 .player-shell.fs-idle .fs-reveal{display:block;position:absolute;z-index:998;pointer-events:auto;right:0;bottom:0;width:110px;height:110px;background:transparent}
 .embed-frame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2;background:#000;display:block}
-/* GameMonetize frames only: scale 1.02 centred so ~1% of each edge is
-   cropped by the stage's overflow:hidden — hides the broken-image icon
-   some GM games show at the frame edge (seen on Dad n' Me) with no
-   visible UI loss. Other providers keep the exact-fit frame. */
-.embed-frame.gm-crop{transform:scale(1.02)}
+/* GameMonetize frames only: the GM embed page itself renders a white
+   broken-image box (~7% of frame width) hard against its left edge and
+   white letterbox strips top/bottom on some games (Dad n' Me, Stealing
+   the Diamond) — that's inside their page, so we can't remove the
+   element, only crop it out. The frame already cover-fills the stage
+   (inset:0, 100%x100%, black stage, overflow:hidden); scaling it 1.12
+   pushes ~6% of each edge past the stage, and the extra -3% left shift
+   makes the left crop ~9% so the whole icon box leaves the stage while
+   the right edge keeps ~3% overflow (no gap, less HUD loss). A centred
+   1.12 alone crops only ~5.4% per side and left a white sliver.
+   Transform on the iframe keeps clicks/taps mapped to the game, and
+   the same rule applies in fullscreen (stage is 100%x100% black there
+   too). Other providers keep the exact-fit frame. */
+.embed-frame.gm-crop{transform:translateX(-3%) scale(1.12);transform-origin:center}
 /* Cropped page embed: fixed-size frame scaled/translated by JS so only the
    game stage of the provider page is visible inside the player */
 .embed-frame.crop-frame{inset:auto;left:0;top:0;transform-origin:0 0}
@@ -1202,7 +1211,7 @@ body.in-game .catbar{display:none}
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script src="data:application/javascript;base64,"></script>
-<script src="games.js?v=20270101231618"></script>
+<script src="games.js?v=20270101231938"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -2563,8 +2572,9 @@ function revealKLoading(){
    (stage aspect already matches w/h, so it fills edge to edge; in fullscreen
    it letterboxes on the stage's black background instead of white).
    GameMonetize/itch embeds ARE responsive, so they keep the plain
-   100%x100% frame (GameMonetize gets only the 1.02 edge-crop class,
-   see .gm-crop, to hide broken-image icons at the frame edge). */
+   100%x100% cover-fill frame (GameMonetize also gets the .gm-crop
+   1.12 scale + left shift, see CSS, cropping out the white
+   broken-image box and letterbox strips inside their embed page). */
 function embedBox(g){
   if(!g)return null;
   if(g.crop)return g.crop;

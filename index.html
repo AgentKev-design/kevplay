@@ -936,6 +936,9 @@ body.in-game .catbar{display:none}
     </div>
   </section>
 
+  <!-- New Games rail: directly under Top Trend (newest additions first) -->
+  <div id="newSection"></div>
+
   <!-- Most Played: normal grid, 30 games, no arrows (full list on category / trending pages) -->
   <section id="catalogue">
     <div class="section-head">
@@ -1193,7 +1196,7 @@ body.in-game .catbar{display:none}
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script src="data:application/javascript;base64,"></script>
-<script src="games.js?v=20270101220421"></script>
+<script src="games.js?v=20270101221919"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -1555,6 +1558,7 @@ function renderGrid(){
     :(savedOnly?'✕ Show all games':'← Back to home');
   const home=isHomeSections();
   $('#trendingSection').hidden=!home;
+  $('#newSection').hidden=!home;
   $('#categorySections').hidden=!home;
   if(home){renderGreeting();renderContinue()}
   else{$('#greeting').hidden=true;$('#continueSection').hidden=true}
@@ -1598,7 +1602,7 @@ function syncSearchInputs(val){
 const ARROW_R='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>';
 function showMoreTile(kind,label,count){
   return '<button class="show-more-tile" data-show-more="'+esc(kind)+'" '
-    +'aria-label="Show more: see all '+count+' '+esc(label)+' games">'
+    +'aria-label="Show more: see all '+count+' '+esc(label)+(/games$/i.test(label)?'':' games')+'">'
     +'<span class="show-more-art"><span class="sm-arrow">'+ARROW_R+'</span>'
     +'<b>Show more</b><small>'+count+' games</small></span>'
     +'<span class="show-more-name">All '+esc(label)+'</span></button>';
@@ -1614,38 +1618,43 @@ function renderTrending(){
     +'<span class="trend-cat">'+g.cats[0]+'</span></button>').join('')
     +showMoreTile('trending','Trending',all.length);
 }
-/* Category sections under Most Played: New (newest first), Horror, then
-   Action, Racing, Puzzle, Arcade, Skill, 2 Player — rails + Show more. */
-const HOME_CATS=['New','Horror','Action','Racing','Puzzle','Arcade','Skill','2 Player'];
+/* Homepage order: Top Trend, New Games (newest first, directly under
+   Top Trend), Most Played grid, then Horror, Action, Racing, Puzzle,
+   Arcade, Skill, 2 Player — rails + Show more. The New chip also stays
+   in the category bar (CATEGORIES) for the full New Games page. */
+const HOME_CATS=['Horror','Action','Racing','Puzzle','Arcade','Skill','2 Player'];
 let railObserver=null;
 function fillRail(rail){
   if(!rail||rail.dataset.filled)return;
   rail.dataset.filled='1';
   const name=rail.dataset.lazyCat,all=catGames(name);
   rail.innerHTML=all.slice(0,15).map(g=>'<div class="rail-item">'+tileHTML(g)+'</div>').join('')
-    +showMoreTile(name,name,all.length);
+    +showMoreTile(name,name==='New'?'New Games':name,all.length);
   updateRailArrows(rail);
+}
+function catSectionHTML(name){
+  const all=catGames(name);
+  const railId='rail-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  const label=name==='New'?'New Games':name;
+  const sub=name==='New'?all.length+' games · newest first':all.length+' games';
+  return '<section class="cat-section" aria-label="'+esc(label)+'">'
+    +'<div class="section-head"><h2>'+esc(label)+'</h2>'
+    +'<span class="sub">'+sub+'</span></div>'
+    +'<div class="rail-wrap">'
+    +'<button class="rail-arrow prev" data-rail-dir="-1" data-rail="'+railId+'" aria-label="Scroll '+esc(label)+' left" disabled>'
+    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5L7 12l7.5 7.5"/></svg></button>'
+    +'<div class="rail" id="'+railId+'" data-lazy-cat="'+esc(name)+'" aria-label="'+esc(label)+'"></div>'
+    +'<button class="rail-arrow next" data-rail-dir="1" data-rail="'+railId+'" aria-label="Scroll '+esc(label)+' right">'
+    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4.5L17 12l-7.5 7.5"/></svg></button>'
+    +'</div></section>';
 }
 function renderCategorySections(){
   if(railObserver){railObserver.disconnect();railObserver=null}
-  $('#categorySections').innerHTML=HOME_CATS.map(name=>{
-    const all=catGames(name);
-    const railId='rail-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
-    const label=name==='New'?'New':name;
-    return '<section class="cat-section" aria-label="'+esc(label)+' games">'
-      +'<div class="section-head"><h2>'+esc(label)+'</h2>'
-      +'<span class="sub">'+all.length+' games</span></div>'
-      +'<div class="rail-wrap">'
-      +'<button class="rail-arrow prev" data-rail-dir="-1" data-rail="'+railId+'" aria-label="Scroll '+esc(label)+' games left" disabled>'
-      +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5L7 12l7.5 7.5"/></svg></button>'
-      +'<div class="rail" id="'+railId+'" data-lazy-cat="'+esc(name)+'" aria-label="'+esc(label)+' games"></div>'
-      +'<button class="rail-arrow next" data-rail-dir="1" data-rail="'+railId+'" aria-label="Scroll '+esc(label)+' games right">'
-      +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4.5L17 12l-7.5 7.5"/></svg></button>'
-      +'</div></section>';
-  }).join('');
+  $('#newSection').innerHTML=catSectionHTML('New');
+  $('#categorySections').innerHTML=HOME_CATS.map(catSectionHTML).join('');
   /* Only the first two rails render up front; the rest fill as they near
      the viewport, so first paint isn't 120 tiles + thumbs at once. */
-  const rails=[...document.querySelectorAll('#categorySections .rail')];
+  const rails=[...document.querySelectorAll('#newSection .rail,#categorySections .rail')];
   rails.slice(0,2).forEach(fillRail);
   if(window.IntersectionObserver){
     railObserver=new IntersectionObserver(es=>{

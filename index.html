@@ -634,6 +634,33 @@ body.in-game .catbar{display:none}
   background:rgba(0,0,0,.45);border:2.5px solid #22c55e;padding:11px 24px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 .poster-open:hover{background:rgba(0,0,0,.5)}
 a.pbar-btn{text-decoration:none}
+.pbar-btn.mute-btn[aria-pressed="true"]{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.mute-note{display:flex;align-items:center;gap:8px;background:#161b31;color:#fff;
+  font-weight:800;font-size:13px;line-height:1.45;padding:9px 16px}
+.mute-note svg{width:18px;height:18px;flex:none}
+@media(max-width:640px){.pbar-btn{padding:9px 9px}.mute-note{font-size:12.5px;padding:8px 13px}}
+/* Google sign-in */
+.google-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;
+  min-height:54px;padding:12px 20px;border-radius:999px;background:#fff;color:#1f1f1f;
+  border:2px solid var(--line);font-weight:900;font-size:16px;box-shadow:var(--shadow-sm);
+  transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.google-btn:hover{transform:translateY(-1px);border-color:#4285f4;box-shadow:var(--shadow)}
+.google-btn:active{transform:scale(.98)}
+.google-btn svg{width:22px;height:22px;flex:none}
+#googleBtnLabel{overflow-wrap:anywhere;line-height:1.25}
+.google-btn[disabled]{opacity:.65;cursor:wait;transform:none}
+.google-official{display:flex;justify-content:center;margin-top:10px}
+.google-official:empty{display:none}
+.google-note{margin:12px 0 0;padding:11px 14px;border-radius:14px;background:var(--surface2);
+  color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.5}
+.or-divider{display:flex;align-items:center;gap:14px;margin:20px 0 18px;
+  color:var(--muted);font-weight:900;font-size:12.5px;letter-spacing:.5px;text-transform:uppercase}
+.or-divider::before,.or-divider::after{content:"";flex:1;height:2px;border-radius:2px;background:var(--line)}
+.avatar-chip img,.bn-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.google-linked{display:inline-flex;align-items:center;gap:7px;margin-top:8px;margin-left:7px;
+  background:var(--surface2);border:1.5px solid var(--line);color:var(--ink);
+  font-weight:900;font-size:12.5px;padding:3px 12px 3px 9px;border-radius:999px;vertical-align:top}
+.google-linked svg{width:15px;height:15px}
 .rotate-hint{display:none;align-items:center;justify-content:center;gap:8px;
   background:#161b31;color:#fff;font-weight:900;font-size:13.5px;padding:9px 14px;text-align:center}
 .rotate-hint svg{width:19px;height:19px;flex:none}
@@ -806,7 +833,7 @@ a.pbar-btn{text-decoration:none}
   <!-- About -->
   <section class="about" id="about">
     <h2>About KevPlay</h2>
-    <p>KevPlay is a free games site built for phones first. Tap any game and it opens straight in the player — no download, no install. Sign in with a preview profile to save your favourite games, earn XP, and build your streak as you play.</p>
+    <p>KevPlay is a free games site built for phones first. Tap any game and it opens straight in the player — no download, no install. Sign in with Google or a player name to save your favourite games, earn XP, and build your streak as you play.</p>
     <div class="about-list">
       <div class="about-item">
         <div class="ic" style="background:#efe9ff"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6c3df5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.8v3.4M5.8 12.5h3.4"/><circle cx="16" cy="11" r="1.15" fill="#6c3df5" stroke="none"/><circle cx="18.6" cy="13.6" r="1.15" fill="#6c3df5" stroke="none"/></svg></div>
@@ -857,6 +884,8 @@ a.pbar-btn{text-decoration:none}
       <button class="pbar-btn" id="pbarRestart" aria-label="Restart game">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.8V8h-4.2"/></svg>
         <span class="pbar-label">Restart</span></button>
+      <button class="pbar-btn mute-btn" id="pbarMute" aria-label="Mute sound" aria-pressed="false"
+        title="Mute KevPlay sound. Some games have their own sound button inside."></button>
       <button class="pbar-btn fav" id="pbarFav" aria-label="Save game" aria-pressed="false"></button>
       <button class="pbar-btn" id="pbarFull" aria-label="Fullscreen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -866,6 +895,10 @@ a.pbar-btn{text-decoration:none}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 13.5V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V7a1.5 1.5 0 0 1 1.5-1.5H11"/></svg>
         <span class="pbar-label">Open game</span></a>
       <div class="pbar-title" id="pbarTitle"></div>
+    </div>
+    <div class="mute-note" id="muteNote" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>
+      <span>Muted on KevPlay. Some games have their own sound button inside — if you still hear sound, tap that one too.</span>
     </div>
   </div>
 
@@ -936,7 +969,16 @@ a.pbar-btn{text-decoration:none}
     </button>
     <div class="modal-pad">
       <h2 id="signinTitle">Sign in to KevPlay</h2>
-      <p class="lede">Pick a player name and avatar. Your saved games, XP and streak will be ready for you every visit.</p>
+      <p class="lede">Link your Google account, or pick a player name and avatar. Your saved games, XP and streak will be ready for you every visit.</p>
+      <div id="googleSection">
+        <button class="google-btn" id="googleBtn" type="button">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+          <span id="googleBtnLabel">Continue with Google</span>
+        </button>
+        <div class="google-official" id="googleOfficialBtn"></div>
+        <p class="google-note" id="googleNote" hidden></p>
+      </div>
+      <div class="or-divider" id="googleDivider"><span>or pick a player name</span></div>
       <label class="field-label" for="nameInput">Player name</label>
       <input class="name-input" id="nameInput" type="text" maxlength="18" placeholder="e.g. KevTheGreat" autocomplete="off" style="margin-bottom:20px">
       <span class="field-label" id="avatarLabel">Choose your avatar</span>
@@ -944,7 +986,7 @@ a.pbar-btn{text-decoration:none}
       <button class="btn btn-brand" id="signinSubmit">▶&nbsp; Start playing</button>
       <div class="preview-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1.3" fill="currentColor" stroke="none"/></svg>
-        <span><b>Preview profile</b> — saved on this device only, no password needed. Full accounts arrive at public launch.</span>
+        <span><b>Saved on this device</b> — your profile, saved games and XP stay in this browser. KevPlay never asks for your password; Google sign-in happens on Google&rsquo;s own screen.</span>
       </div>
     </div>
   </div>
@@ -981,6 +1023,16 @@ a.pbar-btn{text-decoration:none}
 
 <script>
 "use strict";
+/* ============================================================
+   KevPlay setup — paste real IDs here when they are ready.
+   GOOGLE_CLIENT_ID: from Google Cloud Console (OAuth web client).
+     Until it is replaced, the Google button explains sign-in is
+     being set up instead of pretending to log anyone in.
+   GA_MEASUREMENT_ID: Google Analytics 4 property for KevPlay.
+     Page views and game_play events are sent to this property.
+   ============================================================ */
+const GOOGLE_CLIENT_ID='YOUR_GOOGLE_CLIENT_ID';
+const GA_MEASUREMENT_ID='G-X0PZ6FCKN9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5.1 5 7.7 5c1.7 0 3.3.9 4.3 2.4C13 5.9 14.6 5 16.3 5 18.9 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg>';
@@ -1070,7 +1122,7 @@ let storageOK=true;
 const state={
   theme:'light', profile:null, xp:0,
   favorites:[], recent:[], viewed:[], savedAwarded:[], visitedCats:[],
-  streak:0, lastDay:null, signinAwarded:false,
+  streak:0, lastDay:null, signinAwarded:false, muted:false,
   ratings:{}, plays:{}, best:{}, ratedAwarded:[]
 };
 function loadState(){
@@ -1094,6 +1146,47 @@ state.ratings=state.ratings||{};state.plays=state.plays||{};state.ratedAwarded=s
   delete state.best;
 })();
 let activeCat='Most Played', query='', savedOnly=false, selectedAvatar='robot', editingProfile=false;
+
+/* ================= Analytics (GA4, only when a real ID is set) ================= */
+const analyticsOn=/^G-[A-Z0-9]{6,}$/i.test(GA_MEASUREMENT_ID)&&!/X{4,}/.test(GA_MEASUREMENT_ID);
+let lastTrackedPath='';
+function initAnalytics(){
+  if(!analyticsOn||window.__kevplayGA)return;
+  window.__kevplayGA=true;
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){window.dataLayer.push(arguments)};
+  const s=document.createElement('script');
+  s.async=true;
+  s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_MEASUREMENT_ID);
+  document.head.appendChild(s);
+  window.gtag('js',new Date());
+  window.gtag('config',GA_MEASUREMENT_ID,{send_page_view:false,anonymize_ip:true});
+}
+function trackPageView(){
+  if(!analyticsOn||typeof window.gtag!=='function')return;
+  const path=location.pathname+(location.hash||'#/');
+  if(path===lastTrackedPath)return;
+  lastTrackedPath=path;
+  window.gtag('event','page_view',{
+    page_title:document.title,
+    page_path:path,
+    page_location:location.origin+path
+  });
+}
+function trackGamePlay(g){
+  if(!analyticsOn||typeof window.gtag!=='function'||!g)return;
+  window.gtag('event','game_play',{
+    game_title:g.title,game_id:g.id,game_category:g.cats[0]||''
+  });
+}
+
+/* ================= Profile avatar (Google photo or drawn avatar) ================= */
+const GOOGLE_G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>';
+function profileAvatarHTML(profile){
+  if(profile&&profile.picture&&/^https:\/\//.test(profile.picture))
+    return '<img src="'+esc(profile.picture)+'" alt="" referrerpolicy="no-referrer">';
+  return avatarSVG(profile?profile.avatar:'robot');
+}
 
 const levelOf=xp=>Math.floor(xp/100)+1;
 const xpInLevel=xp=>xp%100;
@@ -1165,7 +1258,7 @@ function renderAuth(){
   if(state.profile){
     btn.classList.add('signed');
     btn.setAttribute('aria-label','Open your profile, '+state.profile.name);
-    btn.innerHTML='<span class="avatar-chip">'+avatarSVG(state.profile.avatar)+'</span>'
+    btn.innerHTML='<span class="avatar-chip">'+profileAvatarHTML(state.profile)+'</span>'
       +'<span class="pname">'+esc(state.profile.name)+'</span>'
       +'<span class="lvl">Lv '+levelOf(state.xp)+'</span>';
   }else{
@@ -1175,7 +1268,7 @@ function renderAuth(){
   }
   const da=$('#drawerAuth');
   if(state.profile){
-    da.innerHTML='<span class="drawer-profile"><span class="avatar-chip">'+avatarSVG(state.profile.avatar)+'</span>'
+    da.innerHTML='<span class="drawer-profile"><span class="avatar-chip">'+profileAvatarHTML(state.profile)+'</span>'
       +'<span>My Profile<small>'+esc(state.profile.name)+' · Level '+levelOf(state.xp)+'</small></span></span>';
   }else{
     da.innerHTML='<span class="dot-ic" style="background:#6c3df5">'+USER_IC+'</span>Sign in';
@@ -1186,7 +1279,7 @@ function renderGreeting(){
   if(!state.profile){el.hidden=true;return}
   el.hidden=false;
   const lvl=levelOf(state.xp),prog=xpInLevel(state.xp);
-  el.innerHTML='<div class="greet-main"><span class="avatar-chip">'+avatarSVG(state.profile.avatar)+'</span>'
+  el.innerHTML='<div class="greet-main"><span class="avatar-chip">'+profileAvatarHTML(state.profile)+'</span>'
     +'<div><h2>Welcome back, '+esc(state.profile.name)+'!</h2>'
     +'<p>Your saved games and recent plays are waiting below.</p></div></div>'
     +'<span class="spacer"></span>'
@@ -1312,7 +1405,7 @@ function updateBottomNav(){
   $('#bnSaved').classList.toggle('active',savedOnly);
   $('#bnCats').classList.toggle('active',!home&&!savedOnly);
   if(state.profile){
-    $('#bnProfileIcon').innerHTML='<span class="bn-avatar">'+avatarSVG(state.profile.avatar)+'</span>';
+    $('#bnProfileIcon').innerHTML='<span class="bn-avatar">'+profileAvatarHTML(state.profile)+'</span>';
     $('#bnProfileLabel').textContent='Lv '+levelOf(state.xp);
   }else{
     $('#bnProfileIcon').innerHTML=USER_IC;
@@ -1421,6 +1514,7 @@ function openSignin(edit){
   $('#nameInput').classList.remove('err');
   selectedAvatar=edit&&state.profile?state.profile.avatar:'robot';
   renderAvatarPicker();
+  updateGoogleUI();
   openModal('#signinModal');
 }
 function submitSignin(){
@@ -1432,7 +1526,11 @@ function submitSignin(){
     return;
   }
   const firstTime=!state.signinAwarded;
-  state.profile={name:name.slice(0,18),avatar:selectedAvatar};
+  const keepGoogle=(editingProfile&&state.profile&&state.profile.googleLinked)
+    ?{picture:state.profile.picture||'',email:state.profile.email||'',
+      googleLinked:true,googleSub:state.profile.googleSub||''}
+    :{picture:'',email:'',googleLinked:false,googleSub:''};
+  state.profile=Object.assign({name:name.slice(0,18),avatar:selectedAvatar},keepGoogle);
   touchStreak();
   saveState();
   closeModal('#signinModal');
@@ -1462,6 +1560,134 @@ $('#drawerAuth').addEventListener('click',()=>{
   setTimeout(()=>{if(state.profile)openProfile();else openSignin(false)},80);
 });
 
+/* ================= Google account linking =================
+   Uses Google Identity Services. The ID token is decoded in the
+   browser only to read the name/photo Google returns; no password
+   is ever collected, and nothing is sent to a KevPlay server
+   (there isn't one). The linked profile is saved on this device,
+   and signing out unlinks it here. */
+const googleConfigured=GOOGLE_CLIENT_ID&&GOOGLE_CLIENT_ID!=='YOUR_GOOGLE_CLIENT_ID';
+let googleScriptPromise=null,googleReady=false;
+function googleNote(msg){
+  const n=$('#googleNote');
+  n.textContent=msg||'';n.hidden=!msg;
+}
+function updateGoogleUI(){
+  const linked=!!(state.profile&&state.profile.googleLinked);
+  $('#googleBtnLabel').textContent=linked
+    ?'Google linked'+(state.profile.email?' · '+state.profile.email:'')
+    :(editingProfile&&state.profile?'Link Google account':'Continue with Google');
+  $('#googleBtn').disabled=linked;
+  if(!linked)googleNote('');
+  $('#googleOfficialBtn').innerHTML='';
+}
+function loadGoogleScript(){
+  if(window.google&&window.google.accounts&&window.google.accounts.id)
+    return Promise.resolve();
+  if(googleScriptPromise)return googleScriptPromise;
+  googleScriptPromise=new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src='https://accounts.google.com/gsi/client';
+    s.async=true;s.defer=true;
+    s.onload=resolve;
+    s.onerror=()=>{googleScriptPromise=null;reject(new Error('load'))};
+    document.head.appendChild(s);
+  });
+  return googleScriptPromise;
+}
+function decodeGoogleToken(token){
+  const part=String(token||'').split('.')[1];
+  if(!part)throw new Error('token');
+  const b64=part.replace(/-/g,'+').replace(/_/g,'/');
+  const padded=b64+'='.repeat((4-b64.length%4)%4);
+  const json=decodeURIComponent(atob(padded).split('')
+    .map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+  const payload=JSON.parse(json);
+  const issOk=payload.iss==='accounts.google.com'||payload.iss==='https://accounts.google.com';
+  if(!issOk||payload.aud!==GOOGLE_CLIENT_ID||!payload.sub
+     ||(payload.exp&&payload.exp*1000<Date.now()))throw new Error('token');
+  return payload;
+}
+function handleGoogleCredential(response){
+  let payload;
+  try{payload=decodeGoogleToken(response&&response.credential)}
+  catch(e){
+    googleNote('Google sign-in didn\u2019t finish. Please try again, or pick a player name below.');
+    return;
+  }
+  const wasEditing=editingProfile&&!!state.profile;
+  const firstTime=!state.signinAwarded;
+  const name=(payload.name||payload.given_name
+    ||(payload.email?payload.email.split('@')[0]:'Player')).slice(0,24);
+  state.profile=Object.assign({},state.profile||{},{
+    name:name,
+    avatar:(state.profile&&state.profile.avatar)||selectedAvatar||'robot',
+    picture:payload.picture||'',
+    email:payload.email||'',
+    googleLinked:true,
+    googleSub:payload.sub
+  });
+  touchStreak();saveState();
+  closeModal('#signinModal');
+  renderAll();
+  editingProfile=false;
+  if(wasEditing){
+    confetti();
+    toast('Google account linked, '+state.profile.name+' ✓');
+  }else if(firstTime){
+    confetti();
+    state.signinAwarded=true;saveState();
+    awardXP(50,'Welcome to KevPlay');
+    setTimeout(()=>toast('Welcome, '+state.profile.name+'! Google linked · +50 XP 🎉'),60);
+  }else{
+    toast('Welcome back, '+state.profile.name+'! Google linked ✓');
+  }
+}
+function initGoogle(){
+  if(googleReady)return;
+  window.google.accounts.id.initialize({
+    client_id:GOOGLE_CLIENT_ID,
+    callback:handleGoogleCredential,
+    auto_select:false,
+    cancel_on_tap_outside:true
+  });
+  googleReady=true;
+}
+$('#googleBtn').addEventListener('click',async()=>{
+  if(state.profile&&state.profile.googleLinked)return;
+  if(!googleConfigured){
+    googleNote('Google sign-in is being set up on KevPlay and isn\u2019t switched on yet — '
+      +'pick a player name below to start playing now. Your saved games and XP will still be '
+      +'waiting for you on this device, and you can link Google here once it goes live.');
+    toast('Google sign-in is being set up — use a player name for now');
+    return;
+  }
+  const btn=$('#googleBtn');
+  btn.disabled=true;googleNote('');
+  try{
+    await loadGoogleScript();
+    initGoogle();
+    window.google.accounts.id['prompt'](notification=>{ /* GIS One Tap */
+      btn.disabled=false;
+      const skipped=notification.isNotDisplayed&&notification.isNotDisplayed()
+        ||notification.isSkippedMoment&&notification.isSkippedMoment();
+      if(skipped){
+        /* One Tap could not show (browser settings etc.) — offer
+           Google's own button as the fallback. */
+        window.google.accounts.id.renderButton($('#googleOfficialBtn'),{
+          type:'standard',theme:'outline',size:'large',
+          text:'continue_with',shape:'pill',logo_alignment:'left'
+        });
+        googleNote('Tap the Google button above to finish linking your account.');
+      }
+    });
+  }catch(e){
+    btn.disabled=false;
+    googleNote('Couldn\u2019t reach Google sign-in. Check your connection and try again, '
+      +'or pick a player name below.');
+  }
+});
+
 function iconStrip(ids,emptyMsg){
   const list=ids.map(gameById).filter(Boolean);
   if(!list.length)return '<p class="profile-empty">'+emptyMsg+'</p>';
@@ -1481,10 +1707,15 @@ function openProfile(){
     +'stroke-dasharray="'+circ+'" stroke-dashoffset="'+(circ*(1-prog/100))+'"/>'
     +'<defs><linearGradient id="xpg" x1="0" y1="0" x2="1" y2="1">'
     +'<stop offset="0" stop-color="#ffb703"/><stop offset="1" stop-color="#ff7a00"/></linearGradient></defs></svg>'
-    +'<span class="avatar-chip">'+avatarSVG(state.profile.avatar)+'</span></div>'
+    +'<span class="avatar-chip">'+profileAvatarHTML(state.profile)+'</span></div>'
     +'<div><h2 id="profileName">'+esc(state.profile.name)+'</h2>'
-    +'<p>Preview profile'+(storageOK?' · saved on this device':' · this visit only')+'</p>'
-    +'<span class="level-pill">★ Level '+lvl+'</span></div></div>'
+    +'<p>'+(state.profile.googleLinked
+        ?'Google account linked'+(state.profile.email?' · '+esc(state.profile.email):'')
+        :'Player profile')+(storageOK?' · saved on this device':' · this visit only')+'</p>'
+    +'<span class="level-pill">★ Level '+lvl+'</span>'
+    +(state.profile.googleLinked
+      ?'<span class="google-linked">'+GOOGLE_G+'Google linked</span>':'')
+    +'</div></div>'
     +'<div class="xp-bar"><div class="xp-top"><span>'+state.xp+' XP total</span>'
     +'<span>'+(100-prog)+' XP to Level '+(lvl+1)+'</span></div>'
     +'<div class="xp-track"><div class="xp-fill" style="width:'+prog+'%"></div></div></div>'
@@ -1510,9 +1741,14 @@ function openProfile(){
   });
   $('#signOutBtn').addEventListener('click',()=>{
     const name=state.profile.name;
+    const wasGoogle=!!state.profile.googleLinked;
     state.profile=null;saveState();
+    if(wasGoogle&&window.google&&window.google.accounts&&window.google.accounts.id){
+      try{window.google.accounts.id.disableAutoSelect()}catch(e){}
+    }
     closeModal('#profileModal');renderAll();
-    toast('Signed out. See you soon, '+name+' 👋');
+    toast(wasGoogle?'Signed out and Google unlinked on this device. See you soon, '+name+' 👋'
+      :'Signed out. See you soon, '+name+' 👋');
   });
 }
 
@@ -1540,6 +1776,52 @@ function toggleFav(id){
     }
   }
 }
+
+/* ================= Mute =================
+   Mutes every sound KevPlay itself makes (any audio/video element on
+   this page) and remembers the choice. Embedded games run on other
+   sites inside a cross-origin frame, so the parent page cannot force
+   them silent — we send best-effort mute messages some games listen
+   for, and tell the player honestly about the in-game sound button. */
+const SPEAKER_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M14.5 9.5a3.6 3.6 0 0 1 0 5M17.2 7a7 7 0 0 1 0 10"/></svg>';
+const SPEAKER_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>';
+function applyMuteToOwnMedia(){
+  document.querySelectorAll('audio,video').forEach(m=>{
+    m.muted=!!state.muted;
+    if(state.muted)m.volume=0;
+  });
+}
+function sendEmbedMute(){
+  if(typeof embedFrame==='undefined'||!embedFrame||!embedFrame.contentWindow)return;
+  const muted=!!state.muted;
+  const msgs=[
+    {source:'kevplay',type:'kevplay:mute',muted:muted},
+    {type:'mute',muted:muted},
+    {type:'setVolume',volume:muted?0:1},
+    {action:muted?'mute':'unmute'}
+  ];
+  msgs.forEach(m=>{try{embedFrame.contentWindow.postMessage(m,'*')}catch(e){}});
+}
+function renderMute(){
+  const btn=$('#pbarMute');
+  if(!btn)return;
+  btn.innerHTML=(state.muted?SPEAKER_OFF:SPEAKER_ON)
+    +'<span class="pbar-label">'+(state.muted?'Muted':'Mute')+'</span>';
+  btn.setAttribute('aria-pressed',String(!!state.muted));
+  btn.setAttribute('aria-label',state.muted?'Unmute sound':'Mute sound');
+  btn.title=state.muted
+    ?'Sound is muted on KevPlay. Some games have their own sound button inside.'
+    :'Mute KevPlay sound. Some games have their own sound button inside.';
+  $('#muteNote').hidden=!state.muted;
+}
+function setMuted(muted,announce){
+  state.muted=!!muted;saveState();
+  applyMuteToOwnMedia();renderMute();sendEmbedMute();
+  if(announce)toast(state.muted
+    ?'Muted 🔇 Some games have their own sound button inside'
+    :'Sound on 🔊');
+}
+$('#pbarMute').addEventListener('click',()=>setMuted(!state.muted,true));
 
 /* ================= Game player ================= */
 const HOW={
@@ -1611,6 +1893,7 @@ function applyStageSize(g){
 }
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M12 2.5l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.7l-6.1 3.4 1.4-6.8L2.2 9.6l6.9-.8z"/></svg>';
 function renderPlayerBar(g){
+  renderMute();
   const fav=state.favorites.includes(g.id);
   const btn=$('#pbarFav');
   btn.className='pbar-btn fav'+(fav?' on':'');
@@ -1758,6 +2041,11 @@ function loadEmbed(g){
     loaded=true;
     clearEmbedWatchers();
     $('#embedOverlay').hidden=true;
+    if(state.muted){
+      sendEmbedMute();
+      setTimeout(sendEmbedMute,600);
+      setTimeout(sendEmbedMute,1800);
+    }
   });
   embedTimer=setTimeout(()=>{if(!loaded&&!blocked&&embedFrame===frame)embedFallback(false)},15000);
   embedFrame=frame;
@@ -1802,6 +2090,7 @@ function showPoster(g){
       +'aria-label="Play '+esc(g.title)+' full screen in a new tab">▶ Play full screen ↗</a>':'');
 }
 function countPlay(g){
+  trackGamePlay(g);
   state.plays[g.id]=(state.plays[g.id]||0)+1;
   playedThisOpen=true;
   if(state.profile){
@@ -1852,9 +2141,14 @@ function routeFromHash(){
   const m=location.hash.match(/^#\/game\/([a-z0-9]+)$/);
   if(m){
     const g=gameById(m[1]);
-    if(g){if(!currentGame||currentGame.id!==g.id)openGamePage(g);return}
+    if(g){
+      if(!currentGame||currentGame.id!==g.id)openGamePage(g);
+      trackPageView();
+      return;
+    }
   }
   if(currentGame)closeGamePage();
+  trackPageView();
 }
 function navigateGame(id){
   const target='#/game/'+id;
@@ -1932,6 +2226,9 @@ saveState();
 const aboutCount=$('#aboutGameCount');
 if(aboutCount)aboutCount.textContent=String(GAMES.length);
 applyTheme();
+renderMute();
+applyMuteToOwnMedia();
+initAnalytics();
 renderAll();
 routeFromHash();
 </script>

@@ -1259,7 +1259,7 @@ const gameById=id=>GAMES.find(g=>g.id===id);
 const grad=g=>'background:linear-gradient(135deg,'+g.g[0]+','+g.g[1]+')';
 /* Provider cover art when a game has it, drawn icon otherwise */
 const artHTML=g=>g.thumb
-  ?'<img class="game-thumb" src="'+g.thumb+'" alt="'+esc(g.title)+' cover art" loading="lazy" decoding="async" referrerpolicy="no-referrer"'
+  ?'<img class="game-thumb" src="'+g.thumb+'" alt="'+esc(g.title)+' cover art" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"'
     +(g.thumbPos?' style="object-position:'+g.thumbPos+'"':'')+'>'
   :iconSVG(g.icon);
 const isNetwork=g=>!!g.embed;

@@ -9,7 +9,7 @@
 
    SOURCE SWITCH — one flip hides a whole provider site-wide
    (home, rails, categories, search, similar, counts):
-     gamemonetize / itch / y8 / gamesfree / fan
+     gamemonetize / itch / y8 / gamesfree / crazygames / fan
    e.g. y8:false takes every Y8 game down instantly. A game's
    source is read from its embed host, so new games classify
    themselves; anything else counts as 'fan'. Saved favourites
@@ -20,7 +20,7 @@
    index.html, startKLoading, keyed by provider). Nothing to
    add per game; a brand-new provider uses default timing.
    ============================================================ */
-const SOURCES={gamemonetize:true,itch:true,y8:true,gamesfree:true,fan:true};
+const SOURCES={gamemonetize:true,itch:true,y8:true,gamesfree:true,crazygames:true,fan:true};
 const ALL_GAMES=[
 {id:'lastelevator',title:'The Last Elevator',icon:'finallift',cats:['Horror','Action','Skill'],popular:1,hot:1,isNew:1,trend:1,w:720,h:960,g:['#1a0b16','#05070f'],thumb:'https://img.lastelevator.space/s_0q2y521k712z0j/lift-cover-third-tall.c7c78ac2e6.webp',poster:'https://img.lastelevator.space/s_0q2y521k712z0j/lift-share.7a9d9122c2.png',embed:'https://lastelevator.space/embed/last-elevator/?go=1',credit:'lastelevator.space (independent fan version)',byline:'Fan version via lastelevator.space',keywords:'the last elevator last elevator horror elevator anomaly fake people spot the difference scary lift doors close save passengers',desc:'Ride the last elevator down 40 floors. At every stop the doors open and someone walks toward you — let the 12 real passengers in, and slam CLOSE on the wrong ones before they reach you. An independent fan version of the elevator horror hit.'},
 {id:'siftheads',title:'Sift Renegade 3',icon:'sift',cats:['Action'],popular:1,hot:1,trend:2,w:800,h:600,g:['#374151','#7f1d1d'],thumb:'https://img.gamemonetize.com/u00y2bzzz4vu1r0e67y39q2lk59t4may/512x384.jpg',poster:'https://img.gamemonetize.com/u00y2bzzz4vu1r0e67y39q2lk59t4may/512x384.jpg',embed:'https://html5.gamemonetize.co/u00y2bzzz4vu1r0e67y39q2lk59t4may/',credit:'GameMonetize',keywords:'sift renegade 3 sift heads sniper stickman shooter vinnie action',desc:'The stickman shooter returns. Duck behind cover, pop out to line up your shot, and take down the enemies hunting you down in this point-and-click action game.'},
@@ -365,5 +365,6 @@ const ALL_GAMES=[
 {id:'motherload',title:'Motherload',cats:['Arcade','Simulation'],popular:1,isNew:1,trend:337,added:358,w:800,h:600,g:['#b45309','#451a03'],thumb:'https://img.gamemonetize.com/j2f9ryptf66viaujh5szqr4qh3u6s7ij/512x384.jpg',embed:'https://html5.gamemonetize.co/j2f9ryptf66viaujh5szqr4qh3u6s7ij/',credit:'GameMonetize',keywords:'motherload motherload arcade simulation flash classic free gamemonetize',desc:'Dig deep into Mars, mine valuable minerals and upgrade your pod — watch your fuel.'},
 {id:'papasdonuteria',title:'Papas Donuteria',cats:['Simulation'],popular:1,isNew:1,trend:338,added:357,w:800,h:600,g:['#0891b2','#164e63'],thumb:'https://cdn2.y8.com/cloudimage/111581/file/w380h285_retina_webp-68e32d8d1a19d3ff4194a069970d3fe9.webp',embed:'https://html5.gamemonetize.co/l7vqgt03k2rdlfz76z3706e6jnr2062f/',credit:'GameMonetize',keywords:'papas donuteria papas donuteria simulation flash classic free gamemonetize',desc:'Fry donuts, add icing and sprinkles, and serve the donut shop queue.'},
 {id:'samuraijackcodeofthesamurai',title:'Samurai Jack: Code of the Samurai',cats:['Action','Adventure'],popular:1,isNew:1,trend:339,added:356,w:800,h:600,g:['#f97316','#7c2d12'],thumb:'https://img.gamemonetize.com/u3yqg4htqh5e9osk2gukbdjlki1x32up/512x384.jpg',embed:'https://html5.gamemonetize.co/u3yqg4htqh5e9osk2gukbdjlki1x32up/',credit:'GameMonetize',keywords:'samurai jack: code of the samurai samurai jack code of the samurai action adventure flash classic free gamemonetize',desc:'Slash through Aku’s robots as Samurai Jack in this action adventure.'},
+{id:'supersmashflash',title:'Super Smash Flash',cats:['Action','2 Player'],popular:1,isNew:1,trend:340,added:367,w:800,h:600,g:['#f97316','#7c2d12'],thumb:'https://browsergamers.gg/cdn/images/banners/super-smash-flash-game-cover.webp?w=800&height=600&q=90&format=png&fit=crop',poster:'https://browsergamers.gg/cdn/images/banners/super-smash-flash-game-cover.webp?w=800&height=600&q=90&format=png&fit=crop',embed:'https://www.crazygames.com/embed/super-smash-flash',credit:'CrazyGames',keywords:'super smash flash smash bros fighting brawler crossover flash classic free crazygames 2 player',desc:'The legendary flash crossover brawler. Pick your fighter, battle across classic stages, and knock your rivals off the screen — solo or against a friend on the same keyboard.'},
 ];
 /* ===== end of KevPlay games list ===== */

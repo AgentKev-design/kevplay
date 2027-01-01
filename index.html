@@ -885,6 +885,8 @@ a.pbar-btn{text-decoration:none}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg>
         <span>Contact:</span>
         <a href="mailto:youness.mokadim@gmail.com">youness.mokadim@gmail.com</a>
+        <span aria-hidden="true">·</span>
+        <a href="privacy.html">Privacy Policy</a>
       </div>
     </div>
   </footer>
@@ -956,6 +958,8 @@ a.pbar-btn{text-decoration:none}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg>
         <span>Contact:</span>
         <a href="mailto:youness.mokadim@gmail.com">youness.mokadim@gmail.com</a>
+        <span aria-hidden="true">·</span>
+        <a href="privacy.html">Privacy Policy</a>
       </div>
     </div>
   </footer>
@@ -1075,14 +1079,13 @@ a.pbar-btn{text-decoration:none}
 <script>
 "use strict";
 /* ============================================================
-   KevPlay setup — paste real IDs here when they are ready.
-   GOOGLE_CLIENT_ID: from Google Cloud Console (OAuth web client).
-     Until it is replaced, the Google button explains sign-in is
-     being set up instead of pretending to log anyone in.
+   KevPlay setup
+   GOOGLE_CLIENT_ID: Google Cloud OAuth web client for KevPlay
+     (published app, origin https://agentkev-design.github.io).
    GA_MEASUREMENT_ID: Google Analytics 4 property for KevPlay.
      Page views and game_play events are sent to this property.
    ============================================================ */
-const GOOGLE_CLIENT_ID='YOUR_GOOGLE_CLIENT_ID';
+const GOOGLE_CLIENT_ID='155218127807-rkgfvghhioorahvhmimrf8toaatpgl1k.apps.googleusercontent.com';
 const GA_MEASUREMENT_ID='G-X0PZ6FCKN9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1617,7 +1620,6 @@ $('#drawerAuth').addEventListener('click',()=>{
    is ever collected, and nothing is sent to a KevPlay server
    (there isn't one). The linked profile is saved on this device,
    and signing out unlinks it here. */
-const googleConfigured=GOOGLE_CLIENT_ID&&GOOGLE_CLIENT_ID!=='YOUR_GOOGLE_CLIENT_ID';
 let googleScriptPromise=null,googleReady=false;
 function googleNote(msg){
   const n=$('#googleNote');
@@ -1706,13 +1708,6 @@ function initGoogle(){
 }
 $('#googleBtn').addEventListener('click',async()=>{
   if(state.profile&&state.profile.googleLinked)return;
-  if(!googleConfigured){
-    googleNote('Google sign-in is being set up on KevPlay and isn\u2019t switched on yet — '
-      +'pick a player name below to start playing now. Your saved games and XP will still be '
-      +'waiting for you on this device, and you can link Google here once it goes live.');
-    toast('Google sign-in is being set up — use a player name for now');
-    return;
-  }
   const btn=$('#googleBtn');
   btn.disabled=true;googleNote('');
   try{

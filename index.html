@@ -663,10 +663,12 @@ body.in-game .catbar{display:none}
    tap / mouse move that brings them back (the game frame swallows the rest). */
 .player-shell:fullscreen.fs-idle .fs-reveal{display:block;position:absolute;z-index:19;
   right:0;bottom:0;width:96px;height:96px;background:transparent}
-/* Embedded network game (4:3 landscape) */
+/* Embedded network game: stage aspect is set per game in JS (applyStageSize)
+   to the game's native shape and centred in the dark shell, so any space
+   around a portrait/fullscreen game is dark — never a white strip. */
 .player-stage.embed{aspect-ratio:4/3;max-height:none;width:min(100%,104dvh);margin:0 auto;background:#000}
-.player-shell:fullscreen .player-stage.embed{width:100%!important;height:100%;aspect-ratio:auto!important}
-.embed-frame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2;background:#000}
+.player-shell:fullscreen .player-stage.embed{width:100%!important;height:100%;aspect-ratio:auto!important;background:#000}
+.embed-frame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2;background:#000;display:block}
 /* Cropped page embed: fixed-size frame scaled/translated by JS so only the
    game stage of the provider page is visible inside the player */
 .embed-frame.crop-frame{inset:auto;left:0;top:0;transform-origin:0 0}
@@ -2539,12 +2541,35 @@ let embedFrame=null,embedTimer=null,embedViolationHandler=null,cropObserver=null
    (measured from their layout: player box at x20/y281, 1140x855, with the
    800x440 game letterboxed in the middle) — their header, title and text sit
    outside the crop. Any small offset error only reveals the black player box. */
+/* Fixed-size embed box, or null for responsive embeds.
+   Y8's embed page is NOT responsive: it puts the game in an inner frame at
+   its exact native size (Slope 960x641, Moto X3M 2 900x600, … — each game's
+   w/h here matches that inner frame, verified against y8.com/embed/…)
+   pinned to the top-left of a white page. A plain 100%x100% iframe therefore
+   showed the game small in the corner with a white strip right/below.
+   Fix, same as the Sift Heads 1 crop: load the Y8 page in a frame of exactly
+   the game's native size and scale/centre that frame to fill the stage
+   (stage aspect already matches w/h, so it fills edge to edge; in fullscreen
+   it letterboxes on the stage's black background instead of white).
+   GameMonetize/itch embeds ARE responsive, so they keep the plain
+   100%x100% frame — scaling those would only blur them. */
+function embedBox(g){
+  if(!g)return null;
+  if(g.crop)return g.crop;
+  if(g.embed&&/^https:\/\/(www\.)?y8\.com\/embed\//.test(g.embed))
+    return {x:0,y:0,w:g.w||800,h:g.h||600,iw:g.w||800,ih:g.h||600};
+  return null;
+}
 function fitCropFrame(){
-  if(!embedFrame||!currentGame||!currentGame.crop)return;
-  const stage=$('#playerStage'),c=currentGame.crop;
+  if(!embedFrame||!currentGame)return;
+  const c=embedBox(currentGame);
+  if(!c)return;
+  const stage=$('#playerStage');
   const sw=stage.clientWidth,sh=stage.clientHeight;
   if(!sw||!sh)return;
-  const s=Math.min(sw/c.w,sh/c.h);
+  /* 1.003 overscale: swallows any sub-pixel white edge from the provider
+     page at the frame border; crops ~0.15% per side, invisible in play. */
+  const s=Math.min(sw/c.w,sh/c.h)*1.003;
   const tx=(sw-c.w*s)/2-c.x*s,ty=(sh-c.h*s)/2-c.y*s;
   embedFrame.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
 }
@@ -2598,8 +2623,9 @@ function loadEmbed(g){
   $('#embedRetryBtn').hidden=true;
   $('#embedOpenBtn').hidden=true;
   $('#embedOverlay').hidden=false;
+  const box=embedBox(g);
   const frame=document.createElement('iframe');
-  frame.className='embed-frame'+(g.crop?' crop-frame':'');
+  frame.className='embed-frame'+(box?' crop-frame':'');
   frame.title=g.title+' game';
   frame.setAttribute('allow','autoplay; fullscreen; gamepad; pointer-lock');
   frame.setAttribute('allowfullscreen','');
@@ -2627,15 +2653,17 @@ function loadEmbed(g){
   });
   embedTimer=setTimeout(()=>{if(!loaded&&!blocked&&embedFrame===frame)embedFallback(false)},15000);
   embedFrame=frame;
-  if(g.crop){
-    frame.style.width=g.crop.iw+'px';
-    frame.style.height=g.crop.ih+'px';
+  if(box){
+    /* Fixed native size; fitCropFrame scales/centres it to fill the stage. */
+    frame.style.width=box.iw+'px';
+    frame.style.height=box.ih+'px';
   }
   frame.src=g.embed;
   stage.appendChild(frame);
-  if(g.crop){
+  if(box){
     fitCropFrame();
     if(window.ResizeObserver){
+      /* Refit on resize, rotate and fullscreen enter/exit. */
       cropObserver=new ResizeObserver(fitCropFrame);
       cropObserver.observe(stage);
     }

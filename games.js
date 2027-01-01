@@ -14,6 +14,11 @@
    source is read from its embed host, so new games classify
    themselves; anything else counts as 'fan'. Saved favourites
    of hidden games are kept, so flipping back restores them.
+
+   K LOADING — every game added here automatically gets the
+   KevPlay K loading screen (it lives in the player code in
+   index.html, startKLoading, keyed by provider). Nothing to
+   add per game; a brand-new provider uses default timing.
    ============================================================ */
 const SOURCES={gamemonetize:true,itch:true,y8:true,gamesfree:true,fan:true};
 const ALL_GAMES=[

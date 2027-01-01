@@ -713,20 +713,32 @@ body.in-game .catbar{display:none}
 .player-poster.has-art h1{text-shadow:0 3px 16px rgba(0,0,0,.8),0 1px 3px rgba(0,0,0,.9)}
 .embed-overlay{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:12px;text-align:center;padding:24px;color:#fff;
-  background:radial-gradient(120% 120% at 50% 30%,#1b2350 0%,#0b0f1f 62%,#000 100%)}
+  background:radial-gradient(120% 120% at 50% 30%,#1b2350 0%,#0b0f1f 62%,#000 100%);
+  transition:opacity .32s ease}
+.embed-overlay.loading{cursor:pointer}
+.embed-overlay.k-fade{opacity:0;pointer-events:none}
 /* KevPlay K loading screen: opaque, sits over the embed frame so the
-   provider's own loading logo (Y8 etc.) is never seen. */
+   provider's own loading logo (Y8 etc.) is never seen. Shown by the
+   player for EVERY game by default — see startKLoading() in the script;
+   games never opt in individually, so future games inherit it. */
 .k-load{display:flex;flex-direction:column;align-items:center;gap:14px}
 .k-load .logo-mark{width:92px;height:92px;border-radius:26px}
 .k-load .logo-mark svg{width:66px;height:66px}
 .k-bar{width:min(280px,70vw);height:10px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden}
-.k-bar i{display:block;height:100%;width:0;border-radius:999px;
+.k-bar i{display:block;height:100%;width:4%;border-radius:999px;transition:width .18s linear;
   background:linear-gradient(92deg,var(--brand),var(--brand2),var(--yellow))}
-.embed-overlay.loading .k-bar i{animation:k-fill 9s linear forwards}
-.embed-overlay.loading.fast .k-bar i{animation-duration:3.5s}
-@keyframes k-fill{0%{width:4%}55%{width:72%}85%{width:92%}100%{width:100%}}
+.k-percent{margin:-4px 0 0;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:17px;
+  color:rgba(255,255,255,.92);font-variant-numeric:tabular-nums}
 .k-tap{margin:0;font-weight:800;font-size:13px;color:rgba(255,255,255,.75)}
-@media(prefers-reduced-motion:reduce){.embed-overlay.loading .k-bar i{animation:none;width:70%}}
+@media(prefers-reduced-motion:reduce){.embed-overlay,.k-bar i{transition:none}}
+/* Short landscape stages on phones: keep the whole K screen inside */
+@media(max-width:640px){
+  .embed-overlay{gap:7px;padding:14px 18px}
+  .k-load{gap:9px}
+  .k-load .logo-mark{width:58px;height:58px;border-radius:17px}
+  .k-load .logo-mark svg{width:41px;height:41px}
+  .k-percent{font-size:15px}
+}
 .embed-overlay h2{margin:0;font-size:clamp(22px,5vw,32px)}
 .embed-overlay p{margin:0;font-weight:800;color:rgba(255,255,255,.88);max-width:42ch;line-height:1.5}
 .embed-spinner{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.25);
@@ -987,7 +999,8 @@ body.in-game .catbar{display:none}
       <div class="embed-overlay" id="embedOverlay" hidden>
         <div class="k-load" id="embedSpinner" aria-hidden="true">
           <span class="logo-mark"><svg viewBox="0 0 48 48"><path d="M13 8v32" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><path d="M34 9L17.5 23.5" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><path d="M20 27l15 13" stroke="#ffd166" stroke-width="7.5" stroke-linecap="round"/><path d="M31 19.5l9.5 4.5-9.5 4.5z" fill="#ffd166"/></svg></span>
-          <span class="k-bar"><i></i></span>
+          <span class="k-bar" role="progressbar" aria-label="Game loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4" id="kBar"><i id="kBarFill"></i></span>
+          <span class="k-percent" id="kPercent">4%</span>
         </div>
         <h2 id="embedOverlayTitle">Loading game…</h2>
         <p id="embedOverlayText">Getting your game ready — this can take a few seconds.</p>
@@ -2468,7 +2481,127 @@ function renderSimilar(g){
    so we can swap that dead end for a working Play button instead of
    hiding the overlay over the blocked message. Where framing is allowed
    (the published site), the game simply plays in the player as before. */
-let embedFrame=null,embedTimer=null,embedHideTimer=null,embedViolationHandler=null,cropObserver=null;
+let embedFrame=null,embedViolationHandler=null,cropObserver=null;
+/* ============================================================
+   KevPlay K loading — EVERY game, by default, forever.
+   This lives in the player, not in the games list: loadEmbed()
+   (and the external-game path in startGame()) call
+   startKLoading() for every game, whatever its provider, so a
+   game added tomorrow in data:application/javascript;base64, gets the K screen
+   automatically. No per-game flag, nothing to remember.
+
+   Can it "sense" Y8's loading %? Not directly: the game runs
+   in a cross-origin frame, so the browser forbids reading
+   anything inside it (their % included). What we CAN sense:
+     1. the frame's load event (provider page arrived),
+     2. extra load events (provider navigating to the game),
+     3. elapsed time vs. how long that provider normally
+        keeps showing its own loading logo after load.
+   So the reveal = load event + a per-provider minimum wait
+   (Y8 longest — their logo/% runs a while; itch/GameMonetize
+   medium), with a hard max timeout so the K screen can never
+   trap the player, and tap-anywhere to reveal early. The bar
+   eases toward 90% and only completes to 100% on reveal, so
+   it never claims "done" before the game is actually shown.
+   Unknown/future providers fall back to the default timing.
+   ============================================================ */
+const K_TIMING={
+  y8:           {min:7000,max:22000,expect:8200},
+  itch:         {min:4000,max:25000,expect:6200},
+  gamemonetize: {min:3500,max:18000,expect:5400},
+  gamesfree:    {min:2500,max:15000,expect:4200},
+  fan:          {min:3000,max:18000,expect:5000}
+};
+const K_DEFAULT=K_TIMING.fan;
+let kState=null; /* {frame,startedAt,timing,loaded,revealTimer,maxTimer,tick,fadeTimers} */
+function kSetProgress(p){
+  p=Math.max(0,Math.min(100,p));
+  $('#kBarFill').style.width=p+'%';
+  $('#kBar').setAttribute('aria-valuenow',String(Math.round(p)));
+  $('#kPercent').textContent=Math.round(p)+'%';
+}
+function kClearTimers(){
+  if(!kState)return;
+  clearTimeout(kState.revealTimer);clearTimeout(kState.maxTimer);
+  clearInterval(kState.tick);
+  kState.fadeTimers.forEach(clearTimeout);kState.fadeTimers=[];
+}
+function cancelKLoading(){
+  kClearTimers();kState=null;
+  const ov=$('#embedOverlay');
+  ov.classList.remove('loading','k-fade');
+}
+function startKLoading(g,frame,external){
+  cancelKLoading();
+  const timing=external?{min:0,max:4000,expect:1100}:(K_TIMING[sourceOf(g)]||K_DEFAULT);
+  const ov=$('#embedOverlay');
+  $('#embedSpinner').hidden=false;
+  $('#embedTapHint').hidden=false;
+  $('#embedTapHint').textContent=external
+    ?'Opening in a new tab \u2014 tap to go back'
+    :'Tap anywhere to show the game';
+  $('#embedOverlayTitle').textContent='Loading '+g.title+'\u2026';
+  $('#embedOverlayText').textContent='Getting your game ready on KevPlay \u2014 this can take a few seconds.';
+  $('#embedRetryBtn').hidden=true;
+  $('#embedOpenBtn').hidden=true;
+  ov.classList.remove('k-fade');
+  ov.classList.add('loading');
+  ov.hidden=false;
+  kSetProgress(4);
+  kState={frame:frame||null,external:!!external,startedAt:Date.now(),timing,loaded:false,
+    revealTimer:null,maxTimer:null,tick:null,fadeTimers:[]};
+  const st=kState;
+  /* Bar eases toward 90% (asymptote — fast start, slow finish,
+     never 100% early); revealKLoading() completes it. */
+  st.tick=setInterval(()=>{
+    if(kState!==st)return;
+    const t=(Date.now()-st.startedAt)/st.timing.expect;
+    kSetProgress(4+86*(1-Math.exp(-3*t)));
+  },120);
+  /* Hard max: even if the load event never fires, reveal the
+     game rather than leaving the player on a loading screen. */
+  st.maxTimer=setTimeout(()=>revealKLoading(),st.timing.max);
+  return st;
+}
+/* Frame page arrived. Their own loading logo runs inside the
+   frame after this, so keep the opaque K screen up for the
+   provider minimum; later load events (navigation into the
+   game itself) push the reveal out a little, capped by max. */
+function kFrameLoaded(frame){
+  const st=kState;
+  if(!st||st.frame!==frame)return;
+  const now=Date.now();
+  const wait=st.loaded?1500:st.timing.min;
+  st.loaded=true;
+  clearTimeout(st.revealTimer);
+  const maxAt=st.startedAt+st.timing.max;
+  st.revealTimer=setTimeout(()=>revealKLoading(),
+    Math.max(0,Math.min(now+wait,maxAt)-now));
+}
+function revealKLoading(){
+  const st=kState;
+  if(!st||st.fading)return;
+  const frame=st.frame;
+  kClearTimers();
+  kState=null;
+  const ov=$('#embedOverlay');
+  ov.classList.remove('loading');
+  kSetProgress(100);
+  /* Let the bar visibly complete, then fade the K screen away;
+     pointer-events drop with the fade so the game is tappable
+     the moment it starts appearing. */
+  st.fadeTimers.push(setTimeout(()=>{
+    ov.classList.add('k-fade');
+    fitCropFrame();
+    if(frame)try{frame.focus({preventScroll:true})}catch(e){}
+    st.fadeTimers.push(setTimeout(()=>{
+      ov.hidden=true;ov.classList.remove('k-fade');
+    },340));
+  },240));
+  /* Keep fade timers cancellable via a shell state until hidden */
+  kState={frame:null,startedAt:st.startedAt,timing:st.timing,loaded:true,
+    revealTimer:null,maxTimer:null,tick:null,fadeTimers:st.fadeTimers,fading:true};
+}
 /* GamesFree.ca (Pyrozen's official site) has no game-only embed URL, only the
    full game page. So Sift Heads 1 loads that page in a fixed 1180px-wide frame
    and we scale/translate it so the visible crop is exactly their game stage
@@ -2516,8 +2649,7 @@ function fitCropFrame(){
   embedFrame.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
 }
 function clearEmbedWatchers(){
-  if(embedTimer){clearTimeout(embedTimer);embedTimer=null}
-  if(embedHideTimer){clearTimeout(embedHideTimer);embedHideTimer=null}
+  cancelKLoading();
   if(embedViolationHandler){
     document.removeEventListener('securitypolicyviolation',embedViolationHandler);
     embedViolationHandler=null;
@@ -2528,14 +2660,13 @@ function unloadEmbed(){
   if(cropObserver){cropObserver.disconnect();cropObserver=null}
   if(embedFrame){embedFrame.remove();embedFrame=null}
   $('#embedOverlay').hidden=true;
-  $('#embedOverlay').classList.remove('loading','fast');
 }
 function embedFallback(blocked){
   clearEmbedWatchers();
   const g=currentGame;
   $('#embedSpinner').hidden=true;
   $('#embedTapHint').hidden=true;
-  $('#embedOverlay').classList.remove('loading','fast');
+  $('#embedOverlay').classList.remove('k-fade');
   if(blocked){
     $('#embedOverlayTitle').textContent='Tap Play to start the game';
     $('#embedOverlayText').textContent='This preview blocks games embedded from other sites, so '
@@ -2562,18 +2693,14 @@ function loadEmbed(g){
   applyStageSize(g);
   const stage=$('#playerStage');
   stage.classList.add('embed');
-  if(!navigator.onLine){embedFallback(false);return}
-  const isY8=/^https:\/\/(www\.)?y8\.com\/embed\//.test(g.embed||'');
-  $('#embedSpinner').hidden=false;
-  $('#embedTapHint').hidden=true;
-  $('#embedOverlayTitle').textContent='Loading '+g.title+'\u2026';
-  $('#embedOverlayText').textContent='Getting your game ready on KevPlay \u2014 this can take a few seconds.';
-  $('#embedRetryBtn').hidden=true;
-  $('#embedOpenBtn').hidden=true;
-  const ov=$('#embedOverlay');
-  ov.classList.remove('loading','fast');void ov.offsetWidth;
-  ov.classList.add('loading');if(!isY8)ov.classList.add('fast');
-  ov.hidden=false;
+  if(!navigator.onLine){
+    /* K screen first even offline — every game, no exceptions —
+       then the connection fallback if still offline. */
+    const st=startKLoading(g,null);
+    st.offline=true;
+    st.fadeTimers.push(setTimeout(()=>{if(currentGame===g)embedFallback(false)},1500));
+    return;
+  }
   const box=embedBox(g);
   const frame=document.createElement('iframe');
   frame.className='embed-frame'+(box?' crop-frame':'');
@@ -2590,7 +2717,7 @@ function loadEmbed(g){
   frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals allow-popups allow-presentation');
   frame.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
   frame.setAttribute('scrolling',g.frameScroll?'yes':'no');
-  let loaded=false,blocked=false;
+  let blocked=false;
   embedViolationHandler=e=>{
     const directive=e.effectiveDirective||e.violatedDirective||'';
     if(embedFrame!==frame||!/^(frame-src|child-src|default-src)$/.test(directive))return;
@@ -2600,25 +2727,16 @@ function loadEmbed(g){
   document.addEventListener('securitypolicyviolation',embedViolationHandler);
   frame.addEventListener('load',()=>{
     if(blocked||embedFrame!==frame)return;
-    loaded=true;
-    if(embedTimer){clearTimeout(embedTimer);embedTimer=null}
     fitCropFrame();
-    /* Frame load != game ready: Y8/itch show their own loading logo
-       inside the frame after this. Keep the opaque KevPlay K screen
-       over it until the game is ready (Y8 ~9s, others ~3.5s), or the
-       player taps to reveal it sooner. We can't edit inside their
-       frame — covering it is how their logo stays unseen. */
-    $('#embedTapHint').hidden=false;
-    embedHideTimer=setTimeout(()=>{
-      if(embedFrame!==frame)return;
-      $('#embedOverlay').hidden=true;
-      $('#embedOverlay').classList.remove('loading','fast');
-      fitCropFrame();
-      try{frame.focus({preventScroll:true})}catch(e){}
-    },isY8?7000:3000);
+    /* Sense the provider page arriving; the K engine keeps its
+       screen up for that provider's minimum (see K_TIMING). */
+    kFrameLoaded(frame);
   });
-  embedTimer=setTimeout(()=>{if(!loaded&&!blocked&&embedFrame===frame)embedFallback(false)},15000);
   embedFrame=frame;
+  /* K loading for this game — every embed game, every provider,
+     including any added later. Shown before the frame even
+     starts loading, so no provider logo can flash through. */
+  startKLoading(g,frame);
   if(box){
     /* Fixed native size; fitCropFrame scales/centres it to fill the stage. */
     frame.style.width=box.iw+'px';
@@ -2640,13 +2758,15 @@ function loadEmbed(g){
 $('#embedRetryBtn').addEventListener('click',()=>{
   if(currentGame)loadEmbed(currentGame);
 });
+/* Tap anywhere on the K screen to reveal the game early —
+   impatient players never wait for the provider minimum. */
 $('#embedOverlay').addEventListener('click',e=>{
   if(e.target.closest('a,button'))return;
-  if($('#embedTapHint').hidden)return;
-  if(embedHideTimer){clearTimeout(embedHideTimer);embedHideTimer=null}
-  $('#embedOverlay').hidden=true;
-  $('#embedOverlay').classList.remove('loading','fast');
-  if(embedFrame)try{embedFrame.focus({preventScroll:true})}catch(err){}
+  if(!kState||kState.fading)return;
+  if(kState.offline){embedFallback(false);return}
+  const ext=kState.external,g=currentGame;
+  revealKLoading();
+  if(ext&&g)setTimeout(()=>{if(currentGame===g)showPoster(g)},620);
 });
 function showPoster(g){
   unloadEmbed();
@@ -2682,12 +2802,28 @@ function countPlay(g){
     awardXP(10,'Played '+g.title);
   }
 }
+let externalKToken=0;
 function startGame(shouldCount){
   if(!currentGame)return;
   const g=currentGame;
   if(g.external){
+    /* Even games that must open on the developer's site get the
+       K loading screen here first — every game, no exceptions.
+       window.open stays synchronous inside the tap so popup
+       blockers allow it; then the bar completes and the poster
+       comes back ready for the player's return. */
     if(shouldCount)countPlay(g);
+    $('#playerPoster').hidden=true;
+    $('#playerStage').classList.remove('poster-showing');
+    $('#playerStage').classList.add('embed');
+    startKLoading(g,null,true);
     window.open(g.external,'_blank','noopener');
+    const token=++externalKToken;
+    setTimeout(()=>{
+      if(token!==externalKToken||currentGame!==g)return;
+      revealKLoading();
+      setTimeout(()=>{if(token===externalKToken&&currentGame===g)showPoster(g)},620);
+    },950);
     return;
   }
   $('#playerPoster').hidden=true;

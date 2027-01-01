@@ -1494,19 +1494,19 @@ function renderContinue(){
 }
 
 /* ================= Categories + grid ================= */
-/* Top Trend curation: the all-ages crowd-pleasers lead, in this exact
-   order, so the first 20 people see are fun for everyone — no mature
-   horror up top. The bigger hits for older players (The Last Elevator,
-   Vampire Survivors, Sift Heads 1, Hunter Assassin, Noob vs Zombie)
-   follow right after. Every other game keeps its existing trend order
-   behind them, so categories, search and Similar stay best-first too.
-   To re-curate, just reorder this list. */
+/* Top Trend curation: The Last Elevator is pinned #1, then the all-ages
+   crowd-pleasers follow in this exact order. The bigger hits for older
+   players (Vampire Survivors, Sift Heads 1, Hunter Assassin, Noob vs
+   Zombie) come right after them. Every other game keeps its existing
+   trend order behind them, so categories, search and Similar stay
+   best-first too. To re-curate, just reorder this list. */
 const TOP_TREND=[
+ 'lastelevator',
  'herorescue','minibattles','tileshop','happyglass','elasticman',
  'bikerace','braintest','golfbattle','savethekitten','redball',
  'pullhimout','animalskart','minisoccer3d','skate','popitnow',
  'superruncraft','loveballs2','roofrails','jumperjam','golfking3d',
- 'lastelevator','vampiresurvivors','siftheads1','hunterassassin','noobvszombie'
+ 'vampiresurvivors','siftheads1','hunterassassin','noobvszombie'
 ];
 const trendRank=g=>{const i=TOP_TREND.indexOf(g.id);
   return i>=0?i:TOP_TREND.length+(g.trend||999)};

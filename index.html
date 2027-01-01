@@ -1193,7 +1193,7 @@ body.in-game .catbar{display:none}
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script src="data:application/javascript;base64,"></script>
-<script src="games.js?v=202701012154"></script>
+<script src="games.js?v=20270101215942"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -2705,7 +2705,13 @@ function loadEmbed(g){
   const frame=document.createElement('iframe');
   frame.className='embed-frame'+(box?' crop-frame':'');
   frame.title=g.title+' game';
-  frame.setAttribute('allow','autoplay; fullscreen *; gamepad; pointer-lock');
+  /* Every feature needs the `*` allowlist, not just its name: a bare
+     `gamepad` only delegates to this page's own origin, so a nested
+     cross-origin game frame (e.g. Y8's storage.y8.com Unity build calling
+     navigator.getGamepads()) is denied by permissions policy and Unity
+     pops its fatal-error alert. `*` lets the permission delegate down
+     through nested frames to the actual game. */
+  frame.setAttribute('allow','autoplay *; fullscreen *; gamepad *; pointer-lock *; accelerometer *; gyroscope *; magnetometer *; xr-spatial-tracking *; encrypted-media *; picture-in-picture *; clipboard-write *; web-share *');
   frame.setAttribute('allowfullscreen','');
   frame.setAttribute('webkitallowfullscreen','');
   frame.setAttribute('mozallowfullscreen','');

@@ -575,7 +575,7 @@ body.in-game{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-pad
 body.in-game .bottom-nav{display:none!important}
 body.in-game .catbar{display:none}
 .player-page{max-width:1060px;margin:0 auto;padding:16px 18px 54px}
-.player-shell{background:#0b0f1f;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+.player-shell{position:relative;background:#0b0f1f;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
 .player-stage{position:relative;width:100%;aspect-ratio:16/10;max-height:72dvh;background:#111827;overflow:hidden}
 .player-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 .player-poster{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#fff}
@@ -616,8 +616,30 @@ body.in-game .catbar{display:none}
   .pbar-title b{font-size:15.5px}
   .pbar-title small{display:none}
 }
-.player-shell:fullscreen{border-radius:0;display:flex;flex-direction:column}
-.player-shell:fullscreen .player-stage{flex:1;aspect-ratio:auto;max-height:none}
+.player-shell:fullscreen{border-radius:0;border:0;background:#000;display:flex;flex-direction:column}
+.player-shell:fullscreen .player-stage{flex:1;min-height:0;width:100%;aspect-ratio:auto;max-height:none}
+/* Fullscreen only: no white control bar — just two floating buttons
+   (Mute + Exit fullscreen) that fade away and come back on tap/move. */
+.player-shell:fullscreen .player-bar,
+.player-shell:fullscreen .mute-note,
+.player-shell:fullscreen .rotate-hint{display:none!important}
+.fs-controls,.fs-reveal{display:none}
+.player-shell:fullscreen .fs-controls{position:absolute;z-index:20;display:flex;gap:10px;
+  right:14px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  opacity:1;transition:opacity .35s ease}
+.player-shell:fullscreen.fs-idle .fs-controls{opacity:0;pointer-events:none}
+.fs-btn{width:52px;height:52px;min-height:52px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(10,12,35,.55);color:#fff;border:1.5px solid rgba(255,255,255,.38);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  box-shadow:0 8px 22px rgba(0,0,0,.4);transition:transform .12s ease,background-color .15s ease}
+.fs-btn:hover{background:rgba(10,12,35,.75)}
+.fs-btn:active{transform:scale(.92)}
+.fs-btn svg{width:24px;height:24px}
+.fs-btn.mute-btn[aria-pressed="true"]{color:#ff8fa3;border-color:rgba(255,143,163,.65)}
+/* While the buttons are faded out, this invisible corner zone catches the
+   tap / mouse move that brings them back (the game frame swallows the rest). */
+.player-shell:fullscreen.fs-idle .fs-reveal{display:block;position:absolute;z-index:19;
+  right:0;bottom:0;width:164px;height:96px;background:transparent}
 /* Embedded network game (4:3 landscape) */
 .player-stage.embed{aspect-ratio:4/3;max-height:none;width:min(100%,104dvh);margin:0 auto;background:#000}
 .player-shell:fullscreen .player-stage.embed{width:100%!important;height:100%;aspect-ratio:auto!important}
@@ -655,7 +677,6 @@ body.in-game .catbar{display:none}
 .poster-open{position:relative;z-index:1;color:#fff;font-weight:900;font-size:16px;text-decoration:none;
   background:rgba(0,0,0,.45);border:2.5px solid #22c55e;padding:11px 24px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 .poster-open:hover{background:rgba(0,0,0,.5)}
-a.pbar-btn{text-decoration:none}
 .pbar-btn.mute-btn[aria-pressed="true"]{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
 .mute-note{display:flex;align-items:center;gap:8px;background:#161b31;color:#fff;
   font-weight:800;font-size:13px;line-height:1.45;padding:9px 16px}
@@ -926,15 +947,19 @@ a.pbar-btn{text-decoration:none}
       <button class="pbar-btn" id="pbarFull" aria-label="Fullscreen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
         <span class="pbar-label">Fullscreen</span></button>
-      <a class="pbar-btn embed-open-link" id="pbarOpen" href="#" target="_blank" rel="noopener" hidden
-         aria-label="Open game in a new tab">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 13.5V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V7a1.5 1.5 0 0 1 1.5-1.5H11"/></svg>
-        <span class="pbar-label">Open game</span></a>
       <div class="pbar-title" id="pbarTitle"></div>
     </div>
     <div class="mute-note" id="muteNote" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>
       <span>Muted on KevPlay. Some games have their own sound button inside — if you still hear sound, tap that one too.</span>
+    </div>
+    <div class="fs-reveal" id="fsReveal" aria-hidden="true"></div>
+    <div class="fs-controls" id="fsControls" aria-label="Fullscreen controls">
+      <button class="fs-btn mute-btn" id="fsMute" aria-label="Mute sound" aria-pressed="false"
+        title="Mute KevPlay sound. Some games have their own sound button inside."></button>
+      <button class="fs-btn" id="fsExit" aria-label="Exit fullscreen" title="Exit fullscreen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+      </button>
     </div>
   </div>
 
@@ -1858,6 +1883,13 @@ function renderMute(){
   btn.title=state.muted
     ?'Sound is muted on KevPlay. Some games have their own sound button inside.'
     :'Mute KevPlay sound. Some games have their own sound button inside.';
+  const fsBtn=$('#fsMute');
+  if(fsBtn){
+    fsBtn.innerHTML=state.muted?SPEAKER_OFF:SPEAKER_ON;
+    fsBtn.setAttribute('aria-pressed',String(!!state.muted));
+    fsBtn.setAttribute('aria-label',state.muted?'Unmute sound':'Mute sound');
+    fsBtn.title=btn.title;
+  }
   $('#muteNote').hidden=!state.muted;
 }
 function setMuted(muted,announce){
@@ -1948,10 +1980,6 @@ function renderPlayerBar(g){
   btn.innerHTML=HEART+'<span class="pbar-label">'+(fav?'Saved':'Save')+'</span>';
   $('#pbarTitle').innerHTML='<span class="pt-icon" style="'+grad(g)+'">'+artHTML(g)+'</span>'
     +'<span><b>'+esc(g.title)+'</b><small>'+('via '+esc(g.credit||'GameMonetize'))+'</small></span>';
-  const openBtn=$('#pbarOpen');
-  const url=openURL(g);
-  openBtn.hidden=!url;
-  if(url){openBtn.href=url;openBtn.setAttribute('aria-label','Play '+g.title+' full screen in a new tab')}
 }
 function renderInfo(g){
   const rating=state.ratings[g.id]||0;
@@ -2209,12 +2237,43 @@ window.addEventListener('hashchange',routeFromHash);
 $('#pbarBack').addEventListener('click',goHome);
 $('#pbarRestart').addEventListener('click',()=>startGame(!playedThisOpen));
 $('#pbarFav').addEventListener('click',()=>{if(currentGame)toggleFav(currentGame.id)});
-$('#pbarFull').addEventListener('click',()=>{
+/* Fullscreen: the white bar is hidden by CSS; only the floating Mute +
+   Exit buttons show, fading out after a few seconds until the next
+   tap / mouse move in the corner (or anywhere outside the game frame). */
+let fsIdleTimer=null;
+function pokeFsControls(){
+  const shell=$('#playerShell');
+  shell.classList.remove('fs-idle');
+  if(fsIdleTimer)clearTimeout(fsIdleTimer);
+  fsIdleTimer=setTimeout(()=>{
+    if(document.fullscreenElement===shell)shell.classList.add('fs-idle');
+  },3000);
+}
+function toggleFullscreen(){
   const shell=$('#playerShell');
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   else if(shell.requestFullscreen)shell.requestFullscreen().catch(()=>toast('Fullscreen isn’t available here'));
   else toast('Fullscreen isn’t available here');
+}
+$('#pbarFull').addEventListener('click',toggleFullscreen);
+$('#fsExit').addEventListener('click',toggleFullscreen);
+$('#fsMute').addEventListener('click',()=>{setMuted(!state.muted,true);pokeFsControls()});
+document.addEventListener('fullscreenchange',()=>{
+  const shell=$('#playerShell');
+  if(document.fullscreenElement===shell){
+    pokeFsControls();
+  }else{
+    if(fsIdleTimer){clearTimeout(fsIdleTimer);fsIdleTimer=null}
+    shell.classList.remove('fs-idle');
+  }
+  if(typeof fitCropFrame==='function')setTimeout(fitCropFrame,60);
 });
+['mousemove','pointerdown','touchstart'].forEach(ev=>{
+  $('#playerShell').addEventListener(ev,()=>{
+    if(document.fullscreenElement===$('#playerShell'))pokeFsControls();
+  },{passive:true});
+});
+$('#fsControls').addEventListener('focusin',pokeFsControls);
 function rateGame(n){
   if(!currentGame)return;
   state.ratings[currentGame.id]=n;saveState();

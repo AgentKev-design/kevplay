@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237b3ff2%27%2F%3E%3Cstop%20offset%3D%27.45%27%20stop-color%3D%27%236c3df5%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2300a8cc%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2714%27%20fill%3D%27url%28%23g%29%27%2F%3E%3Cg%20transform%3D%27translate%288%208%29%20scale%28.667%29%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20stroke-width%3D%277.5%27%3E%3Cpath%20d%3D%27M13%208v32%27%20stroke%3D%27%23fff%27%2F%3E%3Cpath%20d%3D%27M34%209L17.5%2023.5%27%20stroke%3D%27%23fff%27%2F%3E%3Cpath%20d%3D%27M20%2027l15%2013%27%20stroke%3D%27%23ffd166%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M28.7%2021L35%2024l-6.3%203z%27%20fill%3D%27%23ffd166%27%2F%3E%3C%2Fsvg%3E">
 <meta name="theme-color" content="#6c3df5">
 <title>KevPlay — Free Games</title>
-<meta name="description" content="KevPlay — 173 free games that play right in your browser. Horror, action, racing, puzzle and 2 player games. No downloads, just play.">
+<meta name="description" content="KevPlay — 339 free games that play right in your browser. Horror, action, adventure, racing, puzzle, strategy, sports and flash classics. No downloads, just play.">
 <link rel="preload" as="script" href="data:application/javascript;base64,">
 <link rel="preconnect" href="https://cdn2.y8.com" crossorigin>
 <link rel="preconnect" href="https://img.gamemonetize.com" crossorigin>
@@ -102,8 +102,9 @@ h1,h2,h3,.wordmark{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height
 .catbar{position:sticky;top:var(--header-h);z-index:50;background:var(--header);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-bottom:1px solid var(--line);transition:background-color .35s ease,border-color .35s ease}
-.catbar-in{max-width:1320px;margin:0 auto;padding:0 18px;display:flex}
-.cat-btn{flex:1 1 0;min-width:0;padding:13px 6px;font-weight:900;font-size:15px;color:var(--muted);
+.catbar-in{max-width:1320px;margin:0 auto;padding:0 18px;display:flex;overflow-x:auto;scrollbar-width:none}
+.catbar-in::-webkit-scrollbar{display:none}
+.cat-btn{flex:0 0 auto;padding:13px 17px;font-weight:900;font-size:15px;color:var(--muted);
   border-left:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:6px;
   white-space:nowrap;position:relative;transition:color .18s,background-color .18s}
 .cat-btn:first-child{border-left:0}
@@ -966,7 +967,7 @@ body.in-game .catbar{display:none}
     <div class="about-list">
       <div class="about-item">
         <div class="ic" style="background:#efe9ff"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6c3df5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.8v3.4M5.8 12.5h3.4"/><circle cx="16" cy="11" r="1.15" fill="#6c3df5" stroke="none"/><circle cx="18.6" cy="13.6" r="1.15" fill="#6c3df5" stroke="none"/></svg></div>
-        <div><h3>Tap and play</h3><p><span id="aboutGameCount">173</span> popular games that play right in your browser — horror, action, puzzle, racing, 2 player and more.</p></div>
+        <div><h3>Tap and play</h3><p><span id="aboutGameCount">339</span> popular games that play right in your browser — horror, action, adventure, puzzle, racing, strategy, sports, flash classics and more.</p></div>
       </div>
       <div class="about-item">
         <div class="ic" style="background:#ffe9ee"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff3355" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5.1 5 7.7 5c1.7 0 3.3.9 4.3 2.4C13 5.9 14.6 5 16.3 5 18.9 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg></div>
@@ -1196,7 +1197,7 @@ body.in-game .catbar{display:none}
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script src="data:application/javascript;base64,"></script>
-<script src="games.js?v=20270101221919"></script>
+<script src="games.js?v=20270101222715"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -1242,10 +1243,17 @@ const CATEGORIES=[
  {name:'New',color:'#d97706',icon:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.3 6.2 6.7.4-5.2 4.2 1.8 6.5L12 16l-5.6 3.8 1.8-6.5L3 9.1l6.7-.4z"/></svg>'},
  {name:'Horror',color:'#991b1b',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 1 7 7v10l-3.5-2.6L12 20l-3.5-2.6L5 20V10a7 7 0 0 1 7-7z"/><circle cx="9.3" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="10.5" r="1" fill="currentColor" stroke="none"/><path d="M10 14.6c.6.7 1.3 1 2 1s1.4-.3 2-1"/></svg>'},
  {name:'Action',color:'#f97316',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19L17 7M14 4l6 6-3.5 1L15 7.5zM4 15l5 5-2.5 1.5L3 18z"/></svg>'},
+ {name:'Adventure',color:'#0ea5e9',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.1 5-4.9 2 2.1-5z"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>'},
+ {name:'Shooter',color:'#dc2626',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>'},
+ {name:'Platformer',color:'#22c55e',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20.5h6M9 15.5h6M15 10.5h6"/><circle cx="18" cy="5.8" r="2.3"/></svg>'},
  {name:'Racing',color:'#16a34a',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 12 0v7c-5 2-8-2-12 0"/></svg>'},
  {name:'Puzzle',color:'#7c3aed',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3.2a2.4 2.4 0 1 0 3.4 2.2H21v5.2h-3.2a2.4 2.4 0 1 0-2.2 3.4V21H9.4v-3.2a2.4 2.4 0 1 0-3.4-2.2H3V9.4h3.2a2.4 2.4 0 1 0 2.2-3.4z"/></svg>'},
+ {name:'Strategy',color:'#b45309',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 21h11M8 21v-6.5h8V21M8 14.5V5.5h2.7v2.8h2.6V5.5H16v9"/></svg>'},
+ {name:'Simulation',color:'#0891b2',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9h6.5v12M10.5 21V4H20v17M2.5 21h19"/><path d="M7 12.5h.01M7 16h.01M14.5 8h.01M17 8h.01M14.5 12h.01M17 12h.01M14.5 16h.01M17 16h.01"/></svg>'},
+ {name:'Sports',color:'#65a30d',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17.5V21M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0zM7.5 6H4.8a2.8 2.8 0 0 0 2.9 3.8M16.5 6h2.7a2.8 2.8 0 0 1-2.9 3.8"/></svg>'},
  {name:'Arcade',color:'#db2777',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 13V6"/><circle cx="12" cy="4.6" r="2.2"/><path d="M4 21v-4.5A2.5 2.5 0 0 1 6.5 14h11A2.5 2.5 0 0 1 20 16.5V21z"/><circle cx="8" cy="17.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="17.6" r="1.1" fill="currentColor" stroke="none"/></svg>'},
  {name:'Skill',color:'#0090b3',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>'},
+ {name:'Creative',color:'#d97706',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.4 0 1.9-.9 1.9-1.9s-.5-1.5.5-2.2c.8-.6 1.9-.6 2.9-.6a4.4 4.4 0 0 0 4.2-4.9C21.2 6.7 17 3.2 12 3.2z"/><circle cx="7.6" cy="10.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="11" cy="7.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.4" cy="8.6" r="1.15" fill="currentColor" stroke="none"/></svg>'},
  {name:'2 Player',color:'#2563eb',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="8.5" cy="8" r="3.4"/><path d="M2.8 20c.9-3.2 3-4.8 5.7-4.8s4.8 1.6 5.7 4.8"/><circle cx="16.8" cy="9" r="2.7"/><path d="M16.5 15.4c2.3.2 4 1.7 4.7 4.6"/></svg>'}
 ];
 /* Games data lives in data:application/javascript;base64, (SOURCES switch + ALL_GAMES),
@@ -1619,10 +1627,11 @@ function renderTrending(){
     +showMoreTile('trending','Trending',all.length);
 }
 /* Homepage order: Top Trend, New Games (newest first, directly under
-   Top Trend), Most Played grid, then Horror, Action, Racing, Puzzle,
-   Arcade, Skill, 2 Player — rails + Show more. The New chip also stays
+   Top Trend), Most Played grid, then every category rail (Horror,
+   Action, Adventure, Shooter, Platformer, Racing, Puzzle, Strategy,
+   Simulation, Sports, Arcade, Skill, Creative, 2 Player) + Show more. The New chip also stays
    in the category bar (CATEGORIES) for the full New Games page. */
-const HOME_CATS=['Horror','Action','Racing','Puzzle','Arcade','Skill','2 Player'];
+const HOME_CATS=['Horror','Action','Adventure','Shooter','Platformer','Racing','Puzzle','Strategy','Simulation','Sports','Arcade','Skill','Creative','2 Player'];
 let railObserver=null;
 function fillRail(rail){
   if(!rail||rail.dataset.filled)return;

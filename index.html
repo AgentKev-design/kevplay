@@ -1207,7 +1207,7 @@ body.in-game .catbar{display:none}
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script src="data:application/javascript;base64,"></script>
-<script src="games.js?v=20270102160307"></script>
+<script src="games.js?v=20270102161006"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -1486,19 +1486,20 @@ function renderContinue(){
 }
 
 /* ================= Categories + grid ================= */
-/* Top Trend curation (2027-01-02): the most trending games from the
-   whole catalogue, hottest first — Subway Surfers Venice leads, then
-   Paper.io 2, Basketball Stars, Shadow Fight 2, Slope and Moto X3M 2,
-   with The Last Elevator closing the Top 20. Most Played (top 150)
-   follows this same order, then every other game keeps its existing
-   trend order behind them, so categories, search and Similar stay
-   best-first too. To re-curate, just reorder this list. */
+/* Top Trend curation (2027-01-02): peak games only in the Top 20 —
+   The Last Elevator pinned #1 as usual, then Subway Surfers Venice,
+   QUAD RACING, Paper.io 2, Basketball Stars, Shadow Fight 2, Slope,
+   Moto X3M 2 and the rest of the peak picks below. Most Played
+   (top 150) follows this same order, then every other game keeps its
+   existing trend order behind them, so categories, search and
+   Similar stay best-first too. To re-curate, just reorder this list. */
 const TOP_TREND=[
- 'subwaysurfers','paperio2','basketballstars','famobi-shadow-fight-2',
- 'slope','motox3m2','herorescue','minibattles','tileshop','happyglass',
- 'elasticman','bikerace','braintest','angrybirds','flappybird',
- 'fireboywatergirl','gunmayhem2','stickmanhook','doodlejump',
- 'lastelevator',
+ 'lastelevator','subwaysurfers','gm-quad-racing','paperio2',
+ 'basketballstars','famobi-shadow-fight-2','slope','motox3m2',
+ 'herorescue','minibattles','tileshop','happyglass','elasticman',
+ 'bikerace','braintest','angrybirds','flappybird','fireboywatergirl',
+ 'gunmayhem2','stickmanhook',
+ 'doodlejump',
  'pacman','golfbattle','savethekitten','redball','pullhimout','popitnow',
  'skate','superruncraft','footballlegends2016','animalskart','minisoccer3d',
  'loveballs2','roofrails','jumperjam','golfking3d',

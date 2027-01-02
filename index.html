@@ -710,6 +710,26 @@ body.in-game .catbar{display:none}
 /* Cropped page embed: fixed-size frame scaled/translated by JS so only the
    game stage of the provider page is visible inside the player */
 .embed-frame.crop-frame{inset:auto;left:0;top:0;transform-origin:0 0}
+/* FNAF Sister Location only: the NITE embed splash puts "Embed game" +
+   NITE.GAMES buttons bottom-right inside its frame (measured from the
+   splash: pills span x 64.6–97.4%, y 87.8–96% of the stage; its Play
+   button ends at y 85.7%). This opaque KevPlay K patch sits over just
+   that corner — no scaling/cropping of the game — blocks clicks to the
+   pills, and fades out once Play is hit (see loadEmbed). */
+.fnaf-patch{position:absolute;right:0;bottom:0;width:38%;height:14%;z-index:5;
+  display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px;
+  background:linear-gradient(135deg,#0a0618,#05020e 62%);
+  border-top:1px solid rgba(255,255,255,.07);border-left:1px solid rgba(255,255,255,.07);
+  border-top-left-radius:20px;pointer-events:auto;cursor:default;
+  transition:opacity .45s ease}
+.fnaf-patch.gone{opacity:0;pointer-events:none}
+.fnaf-patch .logo-mark{height:min(52px,74%);width:auto;aspect-ratio:1;border-radius:24%}
+.fnaf-patch .logo-mark svg{width:70%;height:70%}
+.fnaf-patch-word{font-family:"Baloo 2",sans-serif;font-weight:800;color:#fff;
+  font-size:clamp(15px,2.6vw,22px);letter-spacing:.2px;white-space:nowrap}
+.fnaf-patch-word span{color:var(--brand2)}
+@media(max-width:560px){.fnaf-patch-word{display:none}}
+@media(prefers-reduced-motion:reduce){.fnaf-patch{transition:none}}
 /* Real provider cover art for network games */
 .tile-art img.game-thumb,.trend-art img.game-thumb,.mini-art img.game-thumb,
 .info-thumb img.game-thumb,.pt-icon img.game-thumb{position:absolute;inset:0;width:100%;height:100%;
@@ -1207,7 +1227,7 @@ body.in-game .catbar{display:none}
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script src="data:application/javascript;base64,"></script>
-<script src="games.js?v=20270102162724"></script>
+<script src="games.js?v=20270102163851"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -2531,6 +2551,9 @@ function renderSimilar(g){
    hiding the overlay over the blocked message. Where framing is allowed
    (the published site), the game simply plays in the player as before. */
 let embedFrame=null,embedViolationHandler=null,cropObserver=null;
+/* FNAF Sister Location K patch state (see .fnaf-patch) */
+const FNAF_PATCH_ID='nite-five-nights-at-freddys-sister-location';
+let fnafPatch=null,fnafPatchTimers=[],fnafPatchRevealAt=0,fnafPatchLoads=0;
 /* ============================================================
    KevPlay K loading — EVERY game, by default, forever.
    This lives in the player, not in the games list: loadEmbed()
@@ -2645,7 +2668,18 @@ function revealKLoading(){
   st.fadeTimers.push(setTimeout(()=>{
     ov.classList.add('k-fade');
     fitCropFrame();
-    if(frame)try{frame.focus({preventScroll:true})}catch(e){}
+    if(fnafPatch&&frame&&frame===embedFrame){
+      /* Sister Location: do NOT auto-focus the frame. The K patch
+         disappears when the player hits the splash's Play button,
+         which we sense as focus moving into the frame (window blur
+         + activeElement===frame) — that only fires if the frame
+         isn't already focused. (Play swaps a nested game frame in
+         inside the NITE page, so no load event reaches us; focus
+         moving in is the signal. The splash's only other click
+         targets are the circled pills, which the patch blocks.)
+         No expiry timer: while the splash is up, the patch stays. */
+      fnafPatchRevealAt=Date.now();
+    }else if(frame)try{frame.focus({preventScroll:true})}catch(e){}
     st.fadeTimers.push(setTimeout(()=>{
       ov.hidden=true;ov.classList.remove('k-fade');
     },340));
@@ -2700,6 +2734,47 @@ function fitCropFrame(){
   const tx=(sw-c.w*s)/2-c.x*s,ty=(sh-c.h*s)/2-c.y*s;
   embedFrame.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
 }
+/* ---- FNAF Sister Location K patch (only that game) ---- */
+function removeFnafPatch(){
+  fnafPatchTimers.forEach(clearTimeout);fnafPatchTimers=[];
+  window.removeEventListener('blur',onFnafFrameFocus);
+  if(fnafPatch){fnafPatch.remove();fnafPatch=null}
+}
+function fadeFnafPatch(delay){
+  if(!fnafPatch||fnafPatch.classList.contains('gone'))return;
+  const patch=fnafPatch;
+  fnafPatchTimers.push(setTimeout(()=>{
+    patch.classList.add('gone');
+    fnafPatchTimers.push(setTimeout(()=>{
+      if(fnafPatch===patch)removeFnafPatch();else patch.remove();
+    },520));
+  },delay||0));
+}
+/* Focus moved into the game frame = the player clicked into the splash
+   (its Play button is the target; the patch blocks the circled pills).
+   Alt-tabbing blurs the window too, but then activeElement is not the
+   frame, so the patch stays. Grace period covers the K reveal itself. */
+function onFnafFrameFocus(){
+  if(!fnafPatch||Date.now()-fnafPatchRevealAt<900)return;
+  if(document.activeElement!==embedFrame)return;
+  fadeFnafPatch(700);
+}
+function addFnafPatch(stage){
+  removeFnafPatch();
+  fnafPatchLoads=0;fnafPatchRevealAt=0;
+  const patch=document.createElement('div');
+  patch.className='fnaf-patch';
+  patch.setAttribute('aria-hidden','true');
+  patch.innerHTML='<span class="logo-mark"><svg viewBox="0 0 48 48">'
+    +'<path d="M13 8v32" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/>'
+    +'<path d="M34 9L17.5 23.5" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/>'
+    +'<path d="M20 27l15 13" stroke="#ffd166" stroke-width="7.5" stroke-linecap="round"/>'
+    +'<path d="M31 19.5l9.5 4.5-9.5 4.5z" fill="#ffd166"/></svg></span>'
+    +'<span class="fnaf-patch-word">Kev<span>Play</span></span>';
+  fnafPatch=patch;
+  stage.appendChild(patch);
+  window.addEventListener('blur',onFnafFrameFocus);
+}
 function clearEmbedWatchers(){
   cancelKLoading();
   if(embedViolationHandler){
@@ -2709,6 +2784,7 @@ function clearEmbedWatchers(){
 }
 function unloadEmbed(){
   clearEmbedWatchers();
+  removeFnafPatch();
   if(cropObserver){cropObserver.disconnect();cropObserver=null}
   if(embedFrame){embedFrame.remove();embedFrame=null}
   $('#embedOverlay').hidden=true;
@@ -2809,6 +2885,9 @@ function loadEmbed(g){
   document.addEventListener('securitypolicyviolation',embedViolationHandler);
   frame.addEventListener('load',()=>{
     if(blocked||embedFrame!==frame)return;
+    /* Sister Location: a second frame load means the splash navigated
+       into the game itself — the K patch has done its job. */
+    if(fnafPatch&&++fnafPatchLoads>1)fadeFnafPatch(400);
     fitCropFrame();
     /* Sense the provider page arriving; the K engine keeps its
        screen up for that provider's minimum (see K_TIMING). */
@@ -2826,6 +2905,9 @@ function loadEmbed(g){
   }
   frame.src=embedSrc(g);
   stage.appendChild(frame);
+  /* Only Sister Location gets the K patch over the NITE splash's
+     Embed/NITE.GAMES buttons; every other game is untouched. */
+  if(g.id===FNAF_PATCH_ID)addFnafPatch(stage);
   /* Keep fullscreen Exit above the game frame in DOM order as well as z-index */
   stage.appendChild($('#fsReveal'));stage.appendChild($('#fsControls'));
   if(box){

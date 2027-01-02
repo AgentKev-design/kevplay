@@ -1227,7 +1227,7 @@ body.in-game .catbar{display:none}
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script src="data:application/javascript;base64,"></script>
-<script src="games.js?v=20270102164921"></script>
+<script src="games.js?v=20270102173924"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -1274,6 +1274,7 @@ const CATEGORIES=[
  {name:'Free Mobile Games',color:'#0d9488',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>'},
  {name:'Horror',color:'#991b1b',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 1 7 7v10l-3.5-2.6L12 20l-3.5-2.6L5 20V10a7 7 0 0 1 7-7z"/><circle cx="9.3" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="10.5" r="1" fill="currentColor" stroke="none"/><path d="M10 14.6c.6.7 1.3 1 2 1s1.4-.3 2-1"/></svg>'},
  {name:'Sift Heads Games',color:'#7f1d1d',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>'},
+ {name:'Cooking Games',color:'#c2410c',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13.5A4.5 4.5 0 0 1 8.6 4.9a5.5 5.5 0 0 1 6.8 0A4.5 4.5 0 0 1 17 13.5V17H7z"/><path d="M7 20.5h10"/></svg>'},
  {name:'Action',color:'#f97316',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19L17 7M14 4l6 6-3.5 1L15 7.5zM4 15l5 5-2.5 1.5L3 18z"/></svg>'},
  {name:'Adventure',color:'#0ea5e9',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.1 5-4.9 2 2.1-5z"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>'},
  {name:'Shooter',color:'#dc2626',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>'},
@@ -1543,7 +1544,14 @@ const mostPlayedGames=()=>trendingGames().slice(0,MOST_PLAYED_COUNT);
 function catGames(name){
   if(name==='Most Played')return mostPlayedGames();
   if(name==='New')return GAMES.filter(g=>g.isNew).sort(byNewest);
-  return GAMES.filter(g=>g.cats.includes(name)).sort(byTrend);
+  const list=GAMES.filter(g=>g.cats.includes(name));
+  if(name==='Cooking Games'){
+    /* Papa's restaurant games lead the rail, then every other cooking
+       game best-first, then the non-cooking Flipline titles. */
+    const tier=g=>(g.src==='flipline'&&g.title.startsWith("Papa's"))?0:(g.src==='flipline'?2:1);
+    return list.sort((a,b)=>(tier(a)-tier(b))||byTrend(a,b));
+  }
+  return list.sort(byTrend);
 }
 const isHomeSections=()=>!query&&!savedOnly&&!trendingList&&activeCat==='Most Played';
 function renderCats(){
@@ -1597,6 +1605,7 @@ function renderGrid(){
     if(activeCat==='New')title='New Games';
     if(activeCat==='Free Mobile Games')title='Free Mobile Games';
     if(activeCat==='Sift Heads Games')title='Sift Heads Games';
+    if(activeCat==='Cooking Games')title='Cooking Games';
   }
   $('#gridTitle').textContent=title;
   $('#gridCount').textContent=list.length+(list.length===1?' game':' games')
@@ -1680,10 +1689,12 @@ function renderTrending(){
    Top Trend), Free Mobile Games (Famobi mobile games, phone & PC),
    Most Played grid, then every category rail (Horror,
    Sift Heads Games (the whole 36-game series, in series order),
+   Cooking Games (Papa's restaurant games first, then every other
+   cooking game in the catalogue; the rest of the Flipline batch last),
    Action, Adventure, Shooter, Platformer, Racing, Puzzle, Strategy,
    Simulation, Sports, Arcade, Skill, Creative, 2 Player) + Show more. The New chip also stays
    in the category bar (CATEGORIES) for the full New Games page. */
-const HOME_CATS=['Horror','Sift Heads Games','Action','Adventure','Shooter','Platformer','Racing','Puzzle','Strategy','Simulation','Sports','Arcade','Skill','Creative','2 Player'];
+const HOME_CATS=['Horror','Sift Heads Games','Cooking Games','Action','Adventure','Shooter','Platformer','Racing','Puzzle','Strategy','Simulation','Sports','Arcade','Skill','Creative','2 Player'];
 let railObserver=null;
 function fillRail(rail){
   if(!rail||rail.dataset.filled)return;
@@ -2497,7 +2508,8 @@ function renderInfo(g){
   const rating=state.ratings[g.id]||0;
   const plays=state.plays[g.id]||0;
   const isSift=g.cats.includes('Sift Heads Games');
-  const tags=[...g.cats,...(EXTRA_TAGS[g.id]||(isSift?['Stickman','Sniper','Shooter','Flash classic']:[])),'Free','No download'];
+  const isFlipline=g.src==='flipline';
+  const tags=[...g.cats,...(EXTRA_TAGS[g.id]||(isSift?['Stickman','Sniper','Shooter','Flash classic']:(isFlipline?['Flipline Studios','Flash classic']:[]))),'Free','No download'];
   $('#gameInfo').innerHTML=
     '<div class="info-top">'
     +'<div class="info-thumb" style="'+grad(g)+'">'+artHTML(g)+'</div>'
@@ -2519,7 +2531,7 @@ function renderInfo(g){
         ?'<p class="credit-note">🎮 '+esc(g.title)+' is made by '+esc(g.credit)
           +' and plays right here in the KevPlay player — free, no download. '
           +(g.creditUrl?'Support the developer: <a href="'+esc(g.creditUrl)+'" target="_blank" rel="noopener noreferrer">'
-            +esc(g.title)+' on itch.io</a>. ':'')
+            +esc(g.title)+(g.creditUrl.includes('flipline.com')?' on Flipline.com':' on itch.io')+'</a>. ':'')
           +'If this view blocks embedded games, a Play full screen option will appear after you tap Play.</p>'
         :'<p class="credit-note">🎮 This game is provided via '+esc(g.credit||'our game network')
         +' and plays right here in the KevPlay player. It may show short ads inside the game. '
@@ -2527,7 +2539,7 @@ function renderInfo(g){
         +'instead — same game, no download.</p>'))
     +'</div></div>'
     +'<div class="info-grid">'
-    +'<div class="info-box"><h3>How to play</h3><p>'+esc(HOW[g.id]||(isSift?'Tap Play, then tap the red Play button in the player to start the game. Mouse: aim, click to shoot and interact. Space: draw your weapon / pop out of cover. R: reload. Follow the on-screen prompts in story scenes. Best with mouse + keyboard — on a phone, rotate sideways and use full screen.':'Tap Play and have fun!'))+'</p>'
+    +'<div class="info-box"><h3>How to play</h3><p>'+esc(HOW[g.id]||(isSift?'Tap Play, then tap the red Play button in the player to start the game. Mouse: aim, click to shoot and interact. Space: draw your weapon / pop out of cover. R: reload. Follow the on-screen prompts in story scenes. Best with mouse + keyboard — on a phone, rotate sideways and use full screen.':(isFlipline?'Tap Play and use your mouse (or tap) to play — take orders, cook and serve, and follow the in-game tutorial. The platformers (Papa Louie, Cactus McCoy) use the arrow keys to move and Space / A / S to jump and attack, so they are best with a keyboard. On a phone, rotate sideways and use full screen for a bigger view.':'Tap Play and have fun!')))+'</p>'
     +'<div class="stat-pills">'
     +'<span class="stat-pill">▶ '+(plays?('Played '+plays+' time'+(plays===1?'':'s')+' on this device'):'Not played yet on this device')+'</span>'
     +'</div></div>'
@@ -2543,9 +2555,11 @@ function renderInfo(g){
     +'</div></div>';
 }
 function renderSimilar(g){
-  /* Sift Heads games recommend the rest of the series, in series order */
-  if(g.cats.includes('Sift Heads Games')){
-    const series=GAMES.filter(x=>x.id!==g.id&&x.cats.includes('Sift Heads Games')).sort(byTrend);
+  /* Series games (Sift Heads, Flipline) recommend the rest of the series, in series order */
+  if(g.cats.includes('Sift Heads Games')||g.src==='flipline'){
+    const series=g.cats.includes('Sift Heads Games')
+      ?GAMES.filter(x=>x.id!==g.id&&x.cats.includes('Sift Heads Games')).sort(byTrend)
+      :GAMES.filter(x=>x.id!==g.id&&x.src==='flipline').sort(byTrend);
     $('#similarGrid').innerHTML=series.slice(0,6).map(tileHTML).join('');
     return;
   }
@@ -2596,6 +2610,7 @@ const K_TIMING={
   crazygames:   {min:4000,max:20000,expect:6500},
   famobi:       {min:3500,max:18000,expect:5400},
   nite:         {min:3000,max:18000,expect:5000},
+  flipline:     {min:800,max:40000,expect:8000},
   fan:          {min:3000,max:18000,expect:5000}
 };
 const K_DEFAULT=K_TIMING.fan;
@@ -2799,7 +2814,7 @@ function unloadEmbed(){
   clearEmbedWatchers();
   removeFnafPatch();
   if(cropObserver){cropObserver.disconnect();cropObserver=null}
-  if(embedFrame){embedFrame.remove();embedFrame=null}
+  if(embedFrame){try{if(embedFrame.ruffle)embedFrame.ruffle().destroy()}catch(e){}embedFrame.remove();embedFrame=null}
   $('#embedOverlay').hidden=true;
 }
 function embedFallback(blocked){
@@ -2847,6 +2862,55 @@ function embedSrc(g){
     return g.embed+'/A1000-10';
   return g.embed;
 }
+/* ---- Flipline games in Cooking Games (Flipline Studios) ----
+   Flipline offers these 23 games free for other sites to host
+   (flipline.com/freegames.html: "download the zip package and upload
+   any of the games below to your site"), so KevPlay hosts the official
+   SWF files itself (assets/flipline/<id>.swf) and plays them with the
+   Ruffle Flash emulator, loaded from CDN only when one is played.
+   Framing Flipline's own game pages instead would show their
+   "You need Flash" image — the pages ship no emulator. */
+let ruffleReady=null;
+function ensureRuffle(){
+  if(window.RufflePlayer)return Promise.resolve();
+  if(!ruffleReady)ruffleReady=new Promise((resolve,reject)=>{
+    const sc=document.createElement('script');
+    sc.src='https://unpkg.com/@ruffle-rs/ruffle@0.8.0/ruffle.js';
+    sc.onload=()=>resolve();
+    sc.onerror=()=>{ruffleReady=null;reject(new Error('ruffle load failed'))};
+    document.head.appendChild(sc);
+  });
+  return ruffleReady;
+}
+function loadRuffle(g){
+  const stage=$('#playerStage');
+  startKLoading(g,null);
+  const st=kState;
+  ensureRuffle().then(()=>{
+    if(currentGame!==g||kState!==st)return;
+    window.RufflePlayer.config={
+      autoplay:'on',unmuteOverlay:'hidden',splashScreen:false,
+      letterbox:'on',warnOnUnsupportedContent:false,
+      contextMenu:'off',openUrlMode:'deny',allowScriptAccess:false,
+      showSwfDownload:false
+    };
+    const player=window.RufflePlayer.newest().createPlayer();
+    player.className='embed-frame';
+    player.style.width='100%';player.style.height='100%';
+    player.setAttribute('aria-label',g.title+' game');
+    embedFrame=player;
+    st.frame=player;
+    stage.appendChild(player);
+    stage.appendChild($('#fsReveal'));stage.appendChild($('#fsControls'));
+    return player.load({url:g.swf}).then(()=>{
+      if(embedFrame!==player)return;
+      kFrameLoaded(player);
+      try{player.focus({preventScroll:true})}catch(e){}
+    });
+  }).catch(()=>{
+    if(currentGame===g&&kState===st)embedFallback(false);
+  });
+}
 function loadEmbed(g){
   unloadEmbed();
   applyStageSize(g);
@@ -2860,6 +2924,7 @@ function loadEmbed(g){
     st.fadeTimers.push(setTimeout(()=>{if(currentGame===g)embedFallback(false)},1500));
     return;
   }
+  if(g.swf){loadRuffle(g);return}
   const box=embedBox(g);
   const frame=document.createElement('iframe');
   frame.className='embed-frame'+(box?' crop-frame':'');

@@ -1207,7 +1207,7 @@ body.in-game .catbar{display:none}
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script src="data:application/javascript;base64,"></script>
-<script src="games.js?v=20270102000804"></script>
+<script src="games.js?v=20270102001708"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -2735,6 +2735,24 @@ function embedFallback(blocked){
   $('#embedRetryBtn').hidden=false;
   $('#embedOverlay').hidden=false;
 }
+/* Famobi: the bare play.famobi.com/<game> link is their affiliate
+   link, not an in-frame embed. Inside an iframe that page sets
+   redirectToBlank (dfp_available:false), so instead of loading the
+   game it shows its own Play button with target="_blank" and, after
+   15s, tries window.top.location — tapping Play took players off
+   KevPlay to games.cdn.famobi.com in a new tab. The /A1000-10 form
+   (the play link html5games.com itself publishes for every Famobi
+   game) is iframe-unlocked (dfp_available:true): the same page then
+   location.replace()s to the game INSIDE the frame, so it plays in
+   the KevPlay player. Applied here, not in data:application/javascript;base64,, so every
+   current and future bare Famobi link is fixed in one place. If
+   KevPlay gets its own Famobi partner/affiliate ID, swap A1000-10
+   for that ID. */
+function embedSrc(g){
+  if(sourceOf(g)==='famobi'&&/^https:\/\/play\.famobi\.com\/[^/?#]+$/.test(g.embed))
+    return g.embed+'/A1000-10';
+  return g.embed;
+}
 function loadEmbed(g){
   unloadEmbed();
   applyStageSize(g);
@@ -2763,11 +2781,17 @@ function loadEmbed(g){
   frame.setAttribute('webkitallowfullscreen','');
   frame.setAttribute('mozallowfullscreen','');
   frame.loading='eager';
-  /* Play stays inside KevPlay: no allow-popups / allow-top-navigation, so a
-     game can never open another tab or take the page away (same in-player
-     behaviour as the Sift Heads 1 crop embed). Scripts, its own origin
-     storage, pointer lock and forms still work. */
-  frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals allow-popups allow-presentation');
+  /* Famobi frames get NO allow-popups / allow-top-navigation: their
+     page tried to open the game in a new tab (and top-navigate after
+     15s), taking players off KevPlay. With embedSrc()'s in-frame
+     link above the game itself loads inside the player, and this
+     sandbox keeps any later popup/top redirect (more-games, ads)
+     from leaving the site too. Scripts, its own origin storage,
+     pointer lock, forms and modals still work. Other providers keep
+     their existing sandbox unchanged. */
+  frame.setAttribute('sandbox',sourceOf(g)==='famobi'
+    ?'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals'
+    :'allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals allow-popups allow-presentation');
   frame.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
   frame.setAttribute('scrolling',g.frameScroll?'yes':'no');
   let blocked=false;
@@ -2795,7 +2819,7 @@ function loadEmbed(g){
     frame.style.width=box.iw+'px';
     frame.style.height=box.ih+'px';
   }
-  frame.src=g.embed;
+  frame.src=embedSrc(g);
   stage.appendChild(frame);
   /* Keep fullscreen Exit above the game frame in DOM order as well as z-index */
   stage.appendChild($('#fsReveal'));stage.appendChild($('#fsControls'));
